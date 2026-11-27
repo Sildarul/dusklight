@@ -18,11 +18,11 @@ struct CategoryInfo {
 };
 
 constexpr CategoryInfo kCategories[] = {
-    {AchievementCategory::Challenge, "Challenge"},
+    {AchievementCategory::Challenge, "Défi"},
     {AchievementCategory::Collection, "Collection"},
-    {AchievementCategory::Minigame, "Minigame"},
-    {AchievementCategory::Misc, "Misc"},
-    {AchievementCategory::Glitched, "Glitched"},
+    {AchievementCategory::Minigame, "Mini-jeu"},
+    {AchievementCategory::Misc, "Divers"},
+    {AchievementCategory::Glitched, "Bugs"},
 };
 
 void append_achievement_info(Rml::Element* parent, const Achievement& a) {
@@ -32,7 +32,7 @@ void append_achievement_info(Rml::Element* parent, const Achievement& a) {
     append_text(name, a.name);
     auto* badge = append(header, "status-badge");
     badge->SetClass(a.unlocked ? "success" : "error", true);
-    append_text(badge, a.unlocked ? "Unlocked" : "Locked");
+    append_text(badge, a.unlocked ? "Débloqué" : "Verrouillé");
 
     auto* description = append(parent, "p");
     description->SetClass("achievement-desc", true);
@@ -63,7 +63,7 @@ public:
                     resetConfirm();
                 } else {
                     mConfirming = true;
-                    mClearButton->set_text("Clear?");
+                    mClearButton->set_text("Effacer ?");
                 }
                 return true;
             }
@@ -135,7 +135,7 @@ AchievementsWindow::AchievementsWindow() {
 
             auto& pane = add_child<Pane>(content, Pane::Type::Controlled);
 
-            pane.add_section(fmt::format("{} / {} unlocked", unlocked, total));
+            pane.add_section(fmt::format("{} / {} débloqués", unlocked, total));
 
             for (const auto& a : achievements) {
                 if (a.category != cat) {
@@ -146,7 +146,7 @@ AchievementsWindow::AchievementsWindow() {
 
             pane.add_section("Actions");
 
-            auto& clearAllBtn = pane.add_button("Clear All Achievements");
+            auto& clearAllBtn = pane.add_button("Effacer tous les succès");
             clearAllBtn.root()->SetClass("danger", true);
             auto* clearAllPtr = &clearAllBtn;
             auto confirmingAll = std::make_shared<bool>(false);
@@ -157,23 +157,23 @@ AchievementsWindow::AchievementsWindow() {
                         mDoAud_seStartMenu(kSoundClick);
                         AchievementSystem::get().clearAll();
                         *confirmingAll = false;
-                        clearAllPtr->set_text("Clear All Achievements");
+                        clearAllPtr->set_text("Effacer tous les succès");
                     } else {
                         *confirmingAll = true;
-                        clearAllPtr->set_text("Are you sure?");
+                        clearAllPtr->set_text("Vous êtes sûr ?");
                     }
                     return true;
                 }
                 if (cmd == NavCommand::Cancel && *confirmingAll) {
                     *confirmingAll = false;
-                    clearAllPtr->set_text("Clear All Achievements");
+                    clearAllPtr->set_text("Effacer tous les succès");
                     return true;
                 }
                 return false;
             });
             clearAllBtn.listen(Rml::EventId::Blur, [clearAllPtr, confirmingAll](Rml::Event&) {
                 *confirmingAll = false;
-                clearAllPtr->set_text("Clear All Achievements");
+                clearAllPtr->set_text("Effacer tous les succès");
             });
         });
     }

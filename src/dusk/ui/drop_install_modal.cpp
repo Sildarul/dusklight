@@ -26,33 +26,33 @@ std::vector<DropPackage> prepare_packages(std::vector<DropPackage> packages) {
         if (!package.error.empty()) {
             package.status = package.error;
         } else if (std::ranges::find(batchIds, package.metadata.id) != batchIds.end()) {
-            package.status = "Duplicate package in this drop";
+            package.status = "Paquet en double dans ce dépôt";
         } else if (!borealis::update::parse_version(package.metadata.version)) {
-            package.status = "Invalid package version";
+            package.status = "Version du paquet invalide";
         } else if (package.hasNative && !mods::EnableCodeMods) {
-            package.status = "Native mods cannot be installed on this platform";
+            package.status = "Les mods natifs ne peuvent pas être installés sur cette plateforme";
         } else if (const auto queued = mods::queue::find_by_mod_id(package.metadata.id);
             queued && !mods::queue::is_terminal(queued->state))
         {
-            package.status = "Already in the install queue";
+            package.status = "Déjà dans la file d'installation";
         } else if (const auto* installed =
                        mods::ModLoader::instance().find_mod(package.metadata.id))
         {
             if (!mods::ModLoader::instance().can_update(*installed)) {
-                package.status = "A development directory cannot be replaced";
+                package.status = "Un dossier de développement ne peut pas être remplacé";
             } else if (mods::compare_package_versions(
                            package.metadata.version, installed->metadata.version) < 0) {
-                package.status = "A newer version is already installed";
+                package.status = "Une version plus récente est déjà installée";
             } else if (mods::compare_package_versions(
                            package.metadata.version, installed->metadata.version) == 0) {
-                package.status = fmt::format("Reinstall {}", package.metadata.version);
+                package.status = fmt::format("Réinstaller {}", package.metadata.version);
                 package.valid = true;
             } else {
-                package.status = fmt::format("Update from {}", installed->metadata.version);
+                package.status = fmt::format("Mettre à jour depuis {}", installed->metadata.version);
                 package.valid = true;
             }
         } else {
-            package.status = "New";
+            package.status = "Nouveau";
             package.valid = true;
         }
         batchIds.push_back(package.metadata.id);
@@ -74,11 +74,11 @@ std::vector<DropPackage> inspect_drop_packages(
         std::error_code error;
         package.size = std::filesystem::file_size(path, error);
         if (error) {
-            package.error = fmt::format("Could not read package: {}", error.message());
+            package.error = fmt::format("Impossible de lire le paquet : {}", error.message());
         } else if (!mods::inspect_mod_bundle(
                        path, package.metadata, package.error, &package.hasNative))
         {
-            package.error = fmt::format("Invalid package: {}", package.error);
+            package.error = fmt::format("Paquet invalide : {}", package.error);
         }
         packages.push_back(std::move(package));
         context.report_progress(packages.size(), paths.size());
@@ -91,17 +91,17 @@ DropInstallModal::DropInstallModal(std::vector<DropPackage> packages)
 
 DropInstallModal::DropInstallModal(std::vector<DropPackage> packages, PreparedTag)
     : Modal{Props{
-          .title = "Install mods?",
-          .bodyText = "Only install mods from trusted authors.",
+          .title = "Installer les mods ?",
+          .bodyText = "N'installez que des mods d'auteurs de confiance.",
           .actions =
               {
                   ModalAction{
-                      .label = "Cancel",
+                      .label = "Annuler",
                       .onPressed = [](Modal& modal) { modal.pop(); },
                       .isDisabled = {},
                   },
                   ModalAction{
-                      .label = fmt::format("Install {}", valid_count(packages)),
+                      .label = fmt::format("Installer {}", valid_count(packages)),
                       .onPressed = [this](Modal&) { install(); },
                       .isDisabled = [this] { return valid_count(mPackages) == 0; },
                   },

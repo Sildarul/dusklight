@@ -17,7 +17,7 @@ aurora::Module Log("dusk::gamemode");
 GameModeManager g_GameModeManager;
 
 GameModeManager::GameModeManager() {
-    GameMode vanilla{kVanillaGameModeId, "Vanilla"};
+    GameMode vanilla{kVanillaGameModeId, "Original"};
     mRegisteredGameModes.emplace(vanilla.getId(), std::move(vanilla));
     mCurrentGameModeId = kVanillaGameModeId;
 }

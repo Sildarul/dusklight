@@ -43,12 +43,12 @@ struct SortOption {
 };
 
 constexpr std::array sortOptions{
-    SortOption{mods::catalog::Sort::Featured, "Featured"},
-    SortOption{mods::catalog::Sort::Updated, "Recently updated"},
-    SortOption{mods::catalog::Sort::Downloads, "Most downloaded"},
+    SortOption{mods::catalog::Sort::Featured, "À la une"},
+    SortOption{mods::catalog::Sort::Updated, "Mis à jour récemment"},
+    SortOption{mods::catalog::Sort::Downloads, "Les plus téléchargés"},
     // SortOption{mods::catalog::Sort::Endorsements, "Most endorsed"},
-    SortOption{mods::catalog::Sort::Newest, "Newest"},
-    SortOption{mods::catalog::Sort::Name, "Name"},
+    SortOption{mods::catalog::Sort::Newest, "Les plus récents"},
+    SortOption{mods::catalog::Sort::Name, "Nom"},
 };
 
 std::string_view sort_label(mods::catalog::Sort sort) noexcept {
@@ -126,7 +126,7 @@ std::string_view activation_failure(const mods::LoadedMod& mod) {
     if (!mod.failureReason.empty()) {
         return mod.failureReason;
     }
-    return mod.suspendedByProvider ? "A required provider is unavailable" : "Activation failed";
+    return mod.suspendedByProvider ? "Un fournisseur nécessaire est indisponible" : "Échec de l'activation";
 }
 
 void open_web_url(const std::string& url) {
@@ -170,7 +170,7 @@ public:
           mNativeCodeBlocked{mod.containsNativeCode && !mods::catalog::supports_native_installs()} {
         mRoot->SetClass("catalog-card", true);
         mRoot->SetAttribute("mod-id", mod.id);
-        const auto category = mod.category ? mod.category->name : "Uncategorized";
+        const auto category = mod.category ? mod.category->name : "Sans catégorie";
 
         auto* art = append(mRoot, "catalog-card-art");
         auto* artImage = append(art, "catalog-card-art-image");
@@ -182,7 +182,7 @@ public:
         auto* identity = append(body, "section");
         append_text_element(identity, "b", category);
         append_text_element(identity, "h2", mod.name);
-        append_text_element(identity, "small", fmt::format("by {}", mod.author.name));
+        append_text_element(identity, "small", fmt::format("par {}", mod.author.name));
         append_text_element(body, "p", snippet(mod.summary, 126));
         auto* meta = append(body, "footer");
         auto* downloads = append(meta, "stat");
@@ -212,9 +212,9 @@ public:
         const bool installed = mods::ModLoader::instance().find_mod(mId) != nullptr;
         const auto* update = mods::updates::find(mId);
         const bool hasUpdate = installed && update && update->actionable;
-        const auto label = hasUpdate          ? "Update available" :
-                           installed          ? "Installed" :
-                           mNativeCodeBlocked ? "Requires bundling" :
+        const auto label = hasUpdate          ? "Mise à jour disponible" :
+                           installed          ? "Installé" :
+                           mNativeCodeBlocked ? "Doit être intégré à la compilation" :
                                                 mPackageSize;
         if (mLabel != label) {
             set_text_content(mStatus, label);
@@ -267,12 +267,12 @@ private:
                                                  .horizontalBoundary = NavGroup::Boundary::Stop,
                                                  .verticalBoundary = NavGroup::Boundary::Stop,
                                              });
-        auto& back = actions.add_item<Button>("Back");
+        auto& back = actions.add_item<Button>("Retour");
         back.root()->SetClass("compact", true);
-        set_icon_button_content(back, "arrow_back", "Back");
+        set_icon_button_content(back, "arrow_back", "Retour");
         back.on_pressed([this] { pop(); });
         auto& previous = actions.add_item<ControlledButton>(ControlledButton::Props{
-            .text = "Previous",
+            .text = "Précédent",
             .isDisabled = [this] { return mIndex == 0; },
         });
         previous.on_pressed([this] {
@@ -287,7 +287,7 @@ private:
             .isDisabled = [] { return true; },
         });
         auto& next = actions.add_item<ControlledButton>(ControlledButton::Props{
-            .text = "Next",
+            .text = "Suivant",
             .isDisabled = [this] { return mIndex + 1 >= mScreenshots.size(); },
         });
         next.on_pressed([this] {
@@ -350,14 +350,14 @@ public:
                         mDetail = std::move(result->detail);
                         mError.clear();
                     } else {
-                        mError = result->error.empty() ? "The mod request failed." :
+                        mError = result->error.empty() ? "La demande de mod a échoué." :
                                                          std::move(result->error);
                     }
                 }
             } catch (const std::exception& exception) {
-                mError = fmt::format("The mod request failed: {}", exception.what());
+                mError = fmt::format("La demande de mod a échoué : {}", exception.what());
             } catch (...) {
-                mError = "The mod request failed.";
+                mError = "La demande de mod a échoué.";
             }
             mFetch = {};
             mRebuildRequested = true;
@@ -395,14 +395,14 @@ private:
 
         auto* status = append(content, "catalog-detail-status");
         if (mError.empty()) {
-            append_status(status, fmt::format("Loading {}", mSummary.name),
-                "Fetching mod details and images...");
+            append_status(status, fmt::format("Chargement de {}", mSummary.name),
+                "Récupération des détails et des images du mod...");
             return;
         }
-        append_status(status, fmt::format("Could not load {}", mSummary.name), mError);
+        append_status(status, fmt::format("Impossible de charger {}", mSummary.name), mError);
         auto* retryRoot = append(status, "catalog-retry-actions");
         auto& retry = add_child<NavGroup>(retryRoot, NavGroup::Props{});
-        retry.add_item<Button>("Retry").on_pressed([this] { begin_fetch(); });
+        retry.add_item<Button>("Réessayer").on_pressed([this] { begin_fetch(); });
     }
 
     mods::catalog::Mod mSummary;
@@ -461,38 +461,38 @@ public:
             switch (queued->state) {
             case Queued:
                 icon = "schedule";
-                label = "Queued";
+                label = "En file d'attente";
                 if (const auto ahead = mods::queue::active_items_ahead(mRequest.id); ahead != 0) {
-                    caption = fmt::format("{} ahead · view downloads", ahead);
+                    caption = fmt::format("{} avant · voir les téléchargements", ahead);
                 } else {
-                    caption = "Next · view downloads";
+                    caption = "Ensuite · voir les téléchargements";
                 }
                 break;
             case Downloading:
                 label = fmt::format(
                     "{} / {}", format_bytes(queued->completed), format_bytes(queued->total));
-                caption = "View downloads & installs";
+                caption = "Voir téléchargements et installations";
                 break;
             case Paused:
                 mAction = Action::Resume;
                 icon = "play_arrow";
-                label = "Resume";
-                caption = fmt::format("{} kept on disk", format_bytes(queued->completed));
+                label = "Reprendre";
+                caption = fmt::format("{} gardé sur le disque", format_bytes(queued->completed));
                 break;
             case Retrying:
                 icon = "warning";
-                label = fmt::format("Retrying in {}s", queued->retrySeconds);
-                caption = "Network error · keeps retrying itself";
+                label = fmt::format("Nouvel essai dans {} s", queued->retrySeconds);
+                caption = "Erreur réseau · réessaie tout seul";
                 break;
             case Verifying:
                 icon = "schedule";
-                label = "Verifying…";
-                caption = "Checking package integrity";
+                label = "Vérification…";
+                caption = "Contrôle de l'intégrité du paquet";
                 break;
             case Handoff:
                 icon = "schedule";
-                label = "Installing…";
-                caption = "Applying package";
+                label = "Installation…";
+                caption = "Application du paquet";
                 progress = 1.0f;
                 disabled = true;
                 break;
@@ -502,8 +502,8 @@ public:
             case Failed:
                 mAction = Action::RetryDownload;
                 icon = "refresh";
-                label = queued->local ? "Retry package" : "Retry download";
-                caption = queued->message.empty() ? "Package preparation failed" : queued->message;
+                label = queued->local ? "Réessayer le paquet" : "Réessayer le téléchargement";
+                caption = queued->message.empty() ? "Échec de la préparation du paquet" : queued->message;
                 progress = 1.0f;
                 break;
             case Canceled:
@@ -522,52 +522,52 @@ public:
                                     mods::ModLoader::instance().can_update(*local);
             if (activationPending) {
                 icon = "schedule";
-                label = "Activating…";
-                caption = "Retrying mod activation";
+                label = "Activation…";
+                caption = "Nouvel essai d'activation du mod";
                 state = "installing";
                 progress = 1.0f;
                 disabled = true;
             } else if (current && local->activation_failed()) {
                 mAction = Action::RetryActivation;
                 icon = "refresh";
-                label = "Retry activation";
+                label = "Réessayer l'activation";
                 caption = activation_failure(*local);
                 state = "failed";
                 progress = 1.0f;
             } else if (current || (local != nullptr && !updateable)) {
                 mAction = Action::OpenManager;
                 icon = "check_circle";
-                label = "Installed";
-                caption = fmt::format("Installed · {} · {}", format_bytes(package_size()),
+                label = "Installé";
+                caption = fmt::format("Installé · {} · {}", format_bytes(package_size()),
                     local != nullptr && local->active ? "enabled" : "disabled");
                 state = "installed";
                 progress = 1.0f;
             } else {
-                label = "Install";
+                label = "Installer";
                 if (updateable) {
                     const auto* update = mods::updates::find(mRequest.id);
                     if (!borealis::update::parse_version(local->metadata.version)) {
-                        label = "Unavailable";
-                        caption = "The installed version cannot be compared.";
+                        label = "Indisponible";
+                        caption = "La version installée ne peut pas être comparée.";
                         disabled = true;
                     } else if (update && !update->queueKey.empty()) {
-                        label = "View download";
+                        label = "Voir le téléchargement";
                         mAction = Action::OpenQueue;
                         mQueueId = update->queueKey;
                     } else if (update && update->result.target && update->actionable) {
                         const bool sameVersion = update->result.target->version == mRequest.version;
-                        label = sameVersion ? "Update" : "View compatible update";
+                        label = sameVersion ? "Mettre à jour" : "Voir la mise à jour compatible";
                         mAction = sameVersion ? Action::Update : Action::OpenUpdates;
                     } else if (update && !update->reason.empty() &&
                                mods::updates::state() == mods::updates::State::Ready)
                     {
-                        label = "Unavailable";
+                        label = "Indisponible";
                         caption = update->reason;
                         disabled = true;
                     } else {
                         const bool checking =
                             mods::updates::state() == mods::updates::State::Checking;
-                        label = checking ? "Checking…" : "Check for updates";
+                        label = checking ? "Vérification…" : "Chercher des mises à jour";
                         mAction = Action::CheckUpdates;
                         disabled = checking;
                     }
@@ -580,8 +580,8 @@ public:
                 mAction == Action::RetryDownload || mAction == Action::CheckUpdates);
         if (requiresBundling) {
             icon = "block";
-            label = "Requires bundling";
-            caption = "Contains native code; requires bundling.";
+            label = "Doit être intégré à la compilation";
+            caption = "Contient du code natif ; doit être intégré à la compilation.";
             state = "idle";
             progress = 0.0f;
             disabled = true;
@@ -678,8 +678,8 @@ private:
         if (!mods::queue::enqueue(mRequest)) {
             push_toast({
                 .type = "warning",
-                .title = "Could not start download",
-                .content = "The catalog download descriptor is invalid.",
+                .title = "Impossible de lancer le téléchargement",
+                .content = "La description de téléchargement du catalogue est invalide.",
                 .duration = std::chrono::seconds{5},
             });
         }
@@ -721,14 +721,14 @@ DetailContent::DetailContent(
                                                      .horizontalBoundary = Boundary::Bubble,
                                                      .verticalBoundary = Boundary::Bubble,
                                                  });
-    auto& back = actions.add_item<Button>("Back");
+    auto& back = actions.add_item<Button>("Retour");
     back.root()->SetClass("compact", true);
-    set_icon_button_content(back, "arrow_back", "Back");
+    set_icon_button_content(back, "arrow_back", "Retour");
     back.root()->SetClass("overlay", true);
     back.on_pressed([&window] { window.pop(); });
-    auto& open = actions.add_item<Button>("Open in browser");
+    auto& open = actions.add_item<Button>("Ouvrir dans le navigateur");
     open.root()->SetClass("compact", true);
-    set_icon_button_content(open, "open_in_new", "Open in browser");
+    set_icon_button_content(open, "open_in_new", "Ouvrir dans le navigateur");
     open.root()->SetClass("overlay", true);
     open.on_pressed([url = detail.siteUrl] { open_web_url(url); });
 
@@ -737,14 +737,14 @@ DetailContent::DetailContent(
     auto* detailIconImage = append(detailIcon, "mod-icon-image");
     auto* detailHeading = append(identity, "header");
     append_text_element(
-        detailHeading, "b", detail.mod.category ? detail.mod.category->name : "Uncategorized");
+        detailHeading, "b", detail.mod.category ? detail.mod.category->name : "Sans catégorie");
     auto* title = append(detailHeading, "h1");
     append_text(title, detail.mod.name);
     append_text_element(title, "small", fmt::format("v{}", detail.mod.version));
     auto* author = append(detailHeading, "p");
-    append_text(author, fmt::format("by {} ", detail.mod.author.name));
+    append_text(author, fmt::format("par {} ", detail.mod.author.name));
     if (detail.mod.author.official) {
-        append_text_element(author, "catalog-official-badge", "Official");
+        append_text_element(author, "catalog-official-badge", "Officiel");
     }
     if (detail.mod.icon) {
         set_image(detailIconImage, *detail.mod.icon, 256);
@@ -759,9 +759,9 @@ DetailContent::DetailContent(
     installControl.add_item<CatalogInstallButton>(window, detail);
 
     auto* stats = append(mRoot, "catalog-detail-stats");
-    append_stat(stats, "download", format_count(detail.mod.downloads), " downloads");
+    append_stat(stats, "download", format_count(detail.mod.downloads), " téléchargements");
     if constexpr (kEnableEndorsements) {
-        append_stat(stats, "favorite", format_count(detail.mod.endorsements), " endorsements");
+        append_stat(stats, "favorite", format_count(detail.mod.endorsements), " recommandations");
     }
 
     auto* body = append(mRoot, "catalog-detail-body");
@@ -773,7 +773,7 @@ DetailContent::DetailContent(
     add_existing_item<ScrollAnchor>(description);
     auto* descriptionFragment = append(description, "catalog-fragment");
     if (detail.descriptionHtml.empty()) {
-        append_text_element(descriptionFragment, "p", "No description provided.");
+        append_text_element(descriptionFragment, "p", "Pas de description.");
     } else {
         descriptionFragment->SetInnerRML(detail.descriptionHtml);
         add_list_markers(descriptionFragment);
@@ -781,7 +781,7 @@ DetailContent::DetailContent(
 
     if (!detail.screenshots.empty()) {
         auto* section = append(main, "section");
-        append_text(append(section, "h2"), "Screenshots");
+        append_text(append(section, "h2"), "Captures d'écran");
         auto* galleryRoot = append(section, "catalog-gallery");
         auto& gallery =
             add_existing_item<NavGroup>(galleryRoot, Props{
@@ -811,7 +811,7 @@ DetailContent::DetailContent(
         auto* dependencies = append(main, "section");
         dependencies->SetClass("catalog-scroll-anchor", true);
         add_existing_item<ScrollAnchor>(dependencies);
-        append_text(append(dependencies, "h2"), "Dependencies");
+        append_text(append(dependencies, "h2"), "Dépendances");
         auto* dependencyList = append(dependencies, "catalog-dependencies");
         size_t requiredDusklight = 0;
         std::vector<std::string> dusklightProblems;
@@ -833,16 +833,16 @@ DetailContent::DetailContent(
             append_text_element(row, "catalog-dependency-name", import.id);
             append_text_element(row, "catalog-dependency-status",
                 fmt::format("v{}.{}+ · {}", import.major, import.minMinor,
-                    available ? "Available" : "Not available"));
+                    available ? "Disponible" : "Indisponible"));
             row->SetClass("missing", !available);
         }
         if (requiredDusklight != 0) {
             auto* row = append(dependencyList, "catalog-dependency");
-            append_text_element(row, "catalog-dependency-name", "Dusklight services");
+            append_text_element(row, "catalog-dependency-name", "Services Dusklight");
             append_text_element(row, "catalog-dependency-status",
                 dusklightProblems.empty() ?
-                    fmt::format("{} required · Available", requiredDusklight) :
-                    fmt::format("{} required", requiredDusklight));
+                    fmt::format("{} nécessaire · Disponible", requiredDusklight) :
+                    fmt::format("{} nécessaire", requiredDusklight));
             for (const auto& problem : dusklightProblems) {
                 append_text_element(row, "catalog-dependency-status", problem);
             }
@@ -854,12 +854,12 @@ DetailContent::DetailContent(
     changelog->SetClass("catalog-scroll-anchor", true);
     add_existing_item<ScrollAnchor>(changelog);
     auto* changelogTitle = append(changelog, "h2");
-    append_text(changelogTitle, "Changelog ");
+    append_text(changelogTitle, "Notes de version ");
     append_text_element(changelogTitle, "small",
         fmt::format("v{} · {}", detail.mod.version, display_date(detail.mod.updatedAt)));
     auto* changelogFragment = append(changelog, "catalog-fragment");
     if (detail.changelogHtml.empty()) {
-        append_text_element(changelogFragment, "p", "No changelog was provided.");
+        append_text_element(changelogFragment, "p", "Aucune note de version fournie.");
     } else {
         changelogFragment->SetInnerRML(detail.changelogHtml);
         add_list_markers(changelogFragment);
@@ -867,11 +867,11 @@ DetailContent::DetailContent(
 
     auto* detailList = append(sidebar, "dl");
     append_detail_field(detailList, "Version", detail.mod.version);
-    append_detail_field(detailList, "Last updated", display_date(detail.mod.updatedAt));
+    append_detail_field(detailList, "Dernière mise à jour", display_date(detail.mod.updatedAt));
     append_detail_field(
-        detailList, "Category", detail.mod.category ? detail.mod.category->name : "Uncategorized");
+        detailList, "Catégorie", detail.mod.category ? detail.mod.category->name : "Sans catégorie");
     if (detail.license && !detail.license->empty()) {
-        append_detail_field(detailList, "License", *detail.license);
+        append_detail_field(detailList, "Licence", *detail.license);
     }
 }
 
@@ -897,9 +897,9 @@ void ModBrowser::build_content(Rml::Element* content) {
                                              .horizontalBoundary = NavGroup::Boundary::Bubble,
                                              .verticalBoundary = NavGroup::Boundary::Stop,
                                          });
-    append_text(append(filtersRoot, "h1"), "Browse Mods");
+    append_text(append(filtersRoot, "h1"), "Parcourir les mods");
     auto& search = filters.add_item<StringButton>(StringButton::Props{
-        .key = "Search",
+        .key = "Rechercher",
         .getValue = [this] { return mQuery.search; },
         .setValue =
             [this](Rml::String value) {
@@ -911,14 +911,14 @@ void ModBrowser::build_content(Rml::Element* content) {
             },
         .maxLength = 100,
     });
-    std::vector<DropdownButton::Option> categoryOptions{{"All"}};
+    std::vector<DropdownButton::Option> categoryOptions{{"Toutes"}};
     if (mPage) {
         for (const auto& category : mPage->categories) {
             categoryOptions.push_back({category.name});
         }
     }
     auto& category = filters.add_item<DropdownButton>(DropdownButton::Props{
-        .key = "Category",
+        .key = "Catégorie",
         .options = std::move(categoryOptions),
         .getValue =
             [this] {
@@ -944,7 +944,7 @@ void ModBrowser::build_content(Rml::Element* content) {
         sortLabels.push_back({Rml::String{option.label}});
     }
     auto& sort = filters.add_item<DropdownButton>(DropdownButton::Props{
-        .key = "Sort by",
+        .key = "Trier par",
         .options = std::move(sortLabels),
         .getValue =
             [this] {
@@ -959,7 +959,7 @@ void ModBrowser::build_content(Rml::Element* content) {
             },
     });
     auto& device = filters.add_item<BoolButton>(BoolButton::Props{
-        .key = "Compatible only",
+        .key = "Compatibles seulement",
         .getValue = [this] { return mQuery.thisDevice; },
         .setValue =
             [this](bool value) {
@@ -985,16 +985,16 @@ void ModBrowser::build_content(Rml::Element* content) {
     auto* heading = append(resultsRoot, "header");
     const std::string categoryName = [&] {
         if (mQuery.category.empty() || !mPage) {
-            return std::string{"All mods"};
+            return std::string{"Tous les mods"};
         }
         const auto iter =
             std::ranges::find(mPage->categories, mQuery.category, &mods::catalog::Category::slug);
-        return iter == mPage->categories.end() ? std::string{"All mods"} : iter->name;
+        return iter == mPage->categories.end() ? std::string{"Tous les mods"} : iter->name;
     }();
     const uint64_t total = mPage ? mPage->pagination.total : 0;
     append_text_element(heading, "h1", categoryName);
     append_text_element(
-        heading, "small", fmt::format("{} mods · sorted by {}", total, sort_label(mQuery.sort)));
+        heading, "small", fmt::format("{} mods · triés par {}", total, sort_label(mQuery.sort)));
 
     Component* resultFocus = nullptr;
     Component* retryFocus = nullptr;
@@ -1027,7 +1027,7 @@ void ModBrowser::build_content(Rml::Element* content) {
                                 });
             pagination
                 .add_item<ControlledButton>(ControlledButton::Props{
-                    .text = "Previous",
+                    .text = "Précédent",
                     .isDisabled = [this] { return mQuery.page <= 1; },
                 })
                 .on_pressed([this] {
@@ -1038,10 +1038,10 @@ void ModBrowser::build_content(Rml::Element* content) {
                 });
             auto* label = append(paginationRoot, "catalog-pagination-label");
             append_text(label,
-                fmt::format("Page {} of {}", mPage->pagination.page, mPage->pagination.pageCount));
+                fmt::format("Page {} sur {}", mPage->pagination.page, mPage->pagination.pageCount));
             pagination
                 .add_item<ControlledButton>(ControlledButton::Props{
-                    .text = "Next",
+                    .text = "Suivant",
                     .isDisabled =
                         [this] { return !mPage || mQuery.page >= mPage->pagination.pageCount; },
                 })
@@ -1062,22 +1062,22 @@ void ModBrowser::build_content(Rml::Element* content) {
         switch (mState) {
         case State::Loading:
             // TODO better loading state
-            append_status(status, "Loading catalog", "Fetching published mods...");
+            append_status(status, "Chargement du catalogue", "Récupération des mods publiés...");
             break;
         case State::Unavailable:
-            append_status(status, "Catalog unavailable", "This build has no HTTP backend.");
+            append_status(status, "Catalogue indisponible", "Cette version n'a pas de connexion HTTP.");
             break;
         case State::Error: {
-            append_status(status, "Could not load mods", mError);
+            append_status(status, "Impossible de charger les mods", mError);
             auto* retryRoot = append(status, "catalog-retry-actions");
             auto& retryGroup = results.add_existing_item<NavGroup>(retryRoot, NavGroup::Props{});
-            auto& retry = retryGroup.add_item<Button>("Retry");
+            auto& retry = retryGroup.add_item<Button>("Réessayer");
             retry.on_pressed([this] { begin_fetch(FocusTarget::Retry); });
             retryFocus = &retry;
             break;
         }
         case State::Ready:
-            append_status(status, "No mods found", "Try changing the search or category.");
+            append_status(status, "Aucun mod trouvé", "Essayez une autre recherche ou une autre catégorie.");
             break;
         }
     }
@@ -1137,7 +1137,7 @@ void ModBrowser::finish_fetch(mods::catalog::FetchResult result) {
         }
     } else {
         mState = State::Error;
-        mError = result.error.empty() ? "The catalog request failed." : std::move(result.error);
+        mError = result.error.empty() ? "La demande du catalogue a échoué." : std::move(result.error);
     }
     if (mFocusTarget == FocusTarget::Default) {
         mFocusTarget = FocusTarget::Search;
@@ -1159,9 +1159,9 @@ void ModBrowser::update() {
             }
         } catch (const std::exception& exception) {
             finish_fetch(
-                {.error = fmt::format("The catalog request failed: {}", exception.what())});
+                {.error = fmt::format("La demande du catalogue a échoué : {}", exception.what())});
         } catch (...) {
-            finish_fetch({.error = "The catalog request failed."});
+            finish_fetch({.error = "La demande du catalogue a échoué."});
         }
         mFetch = {};
     }

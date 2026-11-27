@@ -53,52 +53,52 @@ namespace dusk::ui {
 namespace {
 
 constexpr std::array kCardFileTypes = {
-    "Card Image",
-    "GCI Folder",
+    "Image de carte",
+    "Dossier GCI",
 };
 
 constexpr std::array kFpsOverlayCornerNames = {
-    "Top Left",
-    "Top Right",
-    "Bottom Left",
-    "Bottom Right",
+    "En haut à gauche",
+    "En haut à droite",
+    "En bas à gauche",
+    "En bas à droite",
 };
 
 constexpr std::array kInterpolationModes = {
-    "Off",
-    "Capped",
-    "Unlimited",
+    "Désactivé",
+    "Limité",
+    "Illimité",
 };
 
 constexpr std::array kAudioOutputModeNames = {
-    "Stereo (Speakers)",
-    "Stereo (Headphones)",
-    "5.1 Surround",
-    "7.1 Surround",
+    "Stéréo (enceintes)",
+    "Stéréo (casque)",
+    "Surround 5.1",
+    "Surround 7.1",
 };
 
 constexpr std::array kLetterboxModes = {
-    "Off",
-    "On",
-    "Only During Gameplay",
-    "Only During Cutscenes",
+    "Désactivé",
+    "Activé",
+    "Seulement en jeu",
+    "Seulement en cinématique",
 };
 
 constexpr std::array kTouchTargetingLabels = {
-    "Hybrid",
-    "Hold",
-    "Switch",
+    "Hybride",
+    "Maintenir",
+    "Bascule",
 };
 
 constexpr std::array kTouchTargetingDescriptions = {
-    "Tap once to lock on when a target is found. Double-tap when none is found to hold L.",
-    "L stays held only while your finger is on the button.",
-    "Tap L to keep it held. Tap again to release it.",
+    "Touchez une fois pour verrouiller quand une cible est trouvée. Touchez deux fois quand il n'y en a pas pour maintenir L.",
+    "L reste enfoncé seulement tant que votre doigt est sur le bouton.",
+    "Touchez L pour le garder enfoncé. Touchez encore pour le relâcher.",
 };
 
 constexpr std::array kGyroInputModeLabels = {
-    "Sensor",
-    "Mouse",
+    "Capteur",
+    "Souris",
 };
 
 constexpr std::array kMenuScalingModeLabels = {
@@ -108,17 +108,17 @@ constexpr std::array kMenuScalingModeLabels = {
 };
 
 constexpr std::array kAlwaysGreatspinModes = {
-    "Off",
-    "After Learning Skill",
-    "Always",
+    "Désactivé",
+    "Après l'apprentissage",
+    "Toujours",
 };
 
 constexpr std::array kMagicArmorModes = {
     "Normal",
-    "On Damage",
-    "Double Defense",
+    "Sur dégâts",
+    "Défense doublée",
     "Invincible",
-    "Cosmetic",
+    "Cosmétique",
 };
 
 bool try_parse_backend(std::string_view backend, AuroraBackend& outBackend) {
@@ -246,7 +246,7 @@ Rml::String graphics_backend_display_name() {
 Rml::String configured_data_path_display_name() {
     const auto path = data::abbreviated_path_string(data::configured_data_path());
     if (path.empty()) {
-        return "(none)";
+        return "(aucun)";
     }
 
     auto display = borealis::io::display_name(path);
@@ -260,7 +260,7 @@ class DataFolderPathText : public Component {
 public:
     explicit DataFolderPathText(Rml::Element* parent)
         : Component(append(parent, "data-folder-path")) {
-        append_text_element(mRoot, "small", "Current data folder:");
+        append_text_element(mRoot, "small", "Dossier de données actuel :");
         mPath = append(mRoot, "file-path");
     }
 
@@ -284,7 +284,7 @@ void show_data_folder_error_modal(std::string_view message) {
         modal.pop();
     };
     push_document(std::make_unique<Modal>(Modal::Props{
-        .title = "Data Folder Not Changed",
+        .title = "Dossier de données inchangé",
         .bodyText = Rml::String{message},
         .actions =
             {
@@ -306,7 +306,7 @@ void data_folder_dialog_callback(borealis::file_select::Result result) {
         return;
     }
     if (result.status != borealis::file_select::Status::Selected || result.locations.empty()) {
-        show_data_folder_error_modal("Dusklight could not open the folder picker.");
+        show_data_folder_error_modal("Dusklight n'a pas pu ouvrir le sélecteur de dossier.");
         return;
     }
 
@@ -318,32 +318,27 @@ void data_folder_dialog_callback(borealis::file_select::Result result) {
 
     if (dataPathError.empty()) {
         dataPathError =
-            fmt::format("{} could not use the selected folder as its data folder.", AppName);
+            fmt::format("{} n'a pas pu utiliser le dossier choisi comme dossier de données.", AppName);
     }
     show_data_folder_error_modal(dataPathError);
 }
 
 const Rml::String kInternalResolutionHelpText =
-    "Configure the resolution used for rendering the game. Higher values are more demanding on "
-    "your graphics hardware.";
+    "Règle la résolution utilisée pour le rendu du jeu. Plus elle est haute, plus la carte graphique est sollicitée.";
 const Rml::String kShadowResolutionHelpText =
-    "Configure the shadow-map resolution. Higher values improve shadow quality but increase GPU "
-    "and memory usage.";
+    "Règle la résolution des ombres. Plus elle est haute, plus les ombres sont belles, mais la carte graphique et la mémoire travaillent davantage.";
 const Rml::String kResamplerHelpText =
-    "Configure the sampling method used when scaling the internal resolution for final presentation.";
+    "Règle la méthode d'échantillonnage utilisée pour mettre la résolution interne à l'échelle de l'affichage final.";
 const Rml::String kBloomHelpText =
-    "Configure the post-processing bloom effect. Classic uses the original bloom pass; Dusklight uses "
-    "a higher-quality bloom pass.";
+    "Règle l'effet de halo lumineux (bloom). Classique utilise le bloom d'origine ; Dusklight utilise un bloom de meilleure qualité.";
 const Rml::String kBloomBrightnessHelpText =
-    "Configure bloom intensity. Higher values make bright areas glow more strongly.";
+    "Règle l'intensité du bloom. Plus elle est haute, plus les zones claires rayonnent.";
 const Rml::String kDepthOfFieldHelpText =
-    "Configure the post-processing depth-of-field effect. Classic uses the original depth-of-field pass;"
-    " Dusklight uses a higher-quality depth-of-field pass.";
+    "Règle l'effet de profondeur de champ. Classique utilise l'effet d'origine ; Dusklight utilise une profondeur de champ de meilleure qualité.";
 const Rml::String kUnlockFramerateHelpText =
-    "<br/>Uses inter-frame interpolation to enable higher frame rates.<br/><br/>May introduce minor "
-    "visual artifacts or animation glitches.";
+    "<br/>Calcule des images intermédiaires pour monter la fréquence d'images.<br/><br/>Peut causer de petits défauts visuels ou des accrocs dans les animations.";
 const Rml::String kTextureReplacementHelpText =
-    "Enable installed texture replacements.";
+    "Active les textures de remplacement installées.";
 
 int float_setting_percent(ConfigVar<float>& var) {
     return static_cast<int>(var.getValue() * 100.0f + 0.5f);
@@ -356,7 +351,7 @@ bool gyro_enabled() {
 Rml::String touch_targeting_label(TouchTargeting targeting) {
     const auto index = static_cast<size_t>(targeting);
     if (index >= kTouchTargetingLabels.size()) {
-        return "Unknown";
+        return "Inconnu";
     }
     return kTouchTargetingLabels[index];
 }
@@ -490,20 +485,20 @@ void graphics_tuner_control(Window& window, Pane& leftPane, Pane& rightPane,
 
 SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
     if (prelaunch) {
-        add_tab("Prelaunch", [this](Rml::Element* content) {
+        add_tab("Lancement", [this](Rml::Element* content) {
             auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
             auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
             leftPane.register_control(
                 leftPane
                     .add_select_button({
-                        .key = "Disc Image",
+                        .key = "Image disque",
                         .getValue =
                             [] {
                                 const auto& path = prelaunch_state().configuredDiscPath;
                                 std::string display;
                                 if (path.empty()) {
-                                    display = "(none)";
+                                    display = "(aucun)";
                                 } else {
                                     display = borealis::io::display_name(path);
                                     if (display.empty()) {
@@ -521,30 +516,28 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                     })
                     .on_pressed([] { open_iso_picker(); }),
                 rightPane, [](Pane& pane) {
-                    pane.add_rml("Set the disc image that Dusklight uses to launch the game.<br/><br/>"
-                                 "Changes require a restart.");
+                    pane.add_rml("Choisit l'image disque que Dusklight utilise pour lancer le jeu.<br/><br/>Nécessite un redémarrage.");
                 });
             if (data::manager().capabilities().canChangeLocation &&
                 borealis::file_select::capabilities().canOpenFolder)
             {
                 leftPane.register_control(
                     leftPane.add_select_button({
-                        .key = "Data Folder",
+                        .key = "Dossier de données",
                         .getValue = [] { return configured_data_path_display_name(); },
                         .isModified = [] { return data::is_data_path_restart_pending(); },
                     }),
                     rightPane, [](Pane& pane) {
-                        pane.add_text("The data folder is where Dusklight stores settings, saves, "
-                                      "logs, texture replacements, and other app data.");
+                        pane.add_text("Le dossier de données est l'endroit où Dusklight range les réglages, les sauvegardes, les journaux, les textures de remplacement et les autres données de l'appli.");
                         pane.add_child<DataFolderPathText>();
 #if DUSK_CAN_OPEN_DATA_FOLDER
-                        pane.add_button("Open Data Folder").on_pressed([] {
+                        pane.add_button("Ouvrir le dossier de données").on_pressed([] {
                             if (data::open_data_path()) {
                                 mDoAud_seStartMenu(kSoundClick);
                             }
                         });
 #endif
-                        pane.add_button("Change Data Folder").on_pressed([] {
+                        pane.add_button("Changer de dossier de données").on_pressed([] {
                             const auto defaultLocation =
                                 borealis::io::fs_path_to_string(data::configured_data_path());
                             borealis::file_select::open_folder(
@@ -556,7 +549,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                 &data_folder_dialog_callback);
                         });
 #if defined(_WIN32)
-                        pane.add_button("Portable Mode").on_pressed([] {
+                        pane.add_button("Mode portable").on_pressed([] {
                             if (data::set_portable_data_path()) {
                                 mDoAud_seStartMenu(kSoundItemChange);
                             }
@@ -564,7 +557,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
 #endif
                         pane.add_button(
                                 {
-                                    .text = "Reset to Default",
+                                    .text = "Rétablir par défaut",
                                     .isDisabled = [] { return data::is_default_data_path(); },
                                 })
                             .on_pressed([] {
@@ -572,12 +565,12 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                     mDoAud_seStartMenu(kSoundItemChange);
                                 }
                             });
-                        pane.add_rml("Data will be migrated automatically on restart.");
+                        pane.add_rml("Les données seront déplacées automatiquement au redémarrage.");
                     });
             }
             leftPane.register_control(
                 leftPane.add_select_button({
-                    .key = "Language",
+                    .key = "Langue",
                     .getValue =
                         [] {
                             return language::language_name(getSettings().game.language.getValue());
@@ -616,11 +609,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                 config::save();
                             });
                     }
-                    pane.add_rml("<br/>Changes require a restart.");
+                    pane.add_rml("<br/>Nécessite un redémarrage.");
                 });
             leftPane.register_control(
                 leftPane.add_select_button({
-                    .key = "Graphics Backend",
+                    .key = "Moteur graphique",
                     .getValue = [] { return graphics_backend_display_name(); },
                     .isModified = [] { return is_graphics_backend_restart_pending(); },
                 }),
@@ -639,11 +632,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                                 config::save();
                             });
                     }
-                    pane.add_rml("<br/>Changes require a restart.");
+                    pane.add_rml("<br/>Nécessite un redémarrage.");
                 });
             leftPane.register_control(
                 leftPane.add_select_button({
-                    .key = "Save File Type",
+                    .key = "Type de sauvegarde",
                     .getValue =
                         [] {
                             return kCardFileTypes[getSettings().backend.cardFileType.getValue()];
@@ -675,20 +668,20 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         });
     }
 
-    add_tab("Video", [this](Rml::Element* content) {
+    add_tab("Vidéo", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
-        leftPane.add_section("Display");
+        leftPane.add_section("Affichage");
 
-        leftPane.register_control(leftPane.add_button("Toggle Fullscreen").on_pressed([] {
+        leftPane.register_control(leftPane.add_button("Basculer en plein écran").on_pressed([] {
             mDoAud_seStartMenu(kSoundItemChange);
             getSettings().video.enableFullscreen.setValue(!getSettings().video.enableFullscreen);
             VISetWindowFullscreen(getSettings().video.enableFullscreen);
             config::save();
         }),
             rightPane, [](Pane& pane) { pane.clear(); });
-        leftPane.register_control(leftPane.add_button("Restore Default Window Size").on_pressed([] {
+        leftPane.register_control(leftPane.add_button("Rétablir la taille de fenêtre").on_pressed([] {
             mDoAud_seStartMenu(kSoundItemChange);
             getSettings().video.enableFullscreen.setValue(false);
             VISetWindowFullscreen(false);
@@ -698,14 +691,14 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             rightPane, [](Pane& pane) { pane.clear(); });
         config_bool_select(leftPane, rightPane, getSettings().video.enableVsync,
             {
-                .key = "Enable VSync",
-                .helpText = "Synchronizes the frame rate to your monitor's refresh rate.",
+                .key = "Activer la VSync",
+                .helpText = "Cale la fréquence d'images sur le rafraîchissement de l'écran.",
                 .onChange = [](bool value) { aurora_enable_vsync(value); },
             });
         config_bool_select(leftPane, rightPane, getSettings().video.lockAspectRatio,
             {
-                .key = "Lock 4:3 Aspect Ratio",
-                .helpText = "Lock the game's aspect ratio to the original.",
+                .key = "Verrouiller en 4:3",
+                .helpText = "Garde le format d'image du jeu d'origine.",
                 .onChange =
                     [](bool value) {
                         AuroraSetViewportPolicy(
@@ -714,17 +707,17 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
         config_bool_select(leftPane, rightPane, getSettings().game.pauseOnFocusLost,
             {
-                .key = "Pause on Focus Lost",
-                .helpText = "Pause the game when window focus is lost.",
+                .key = "Pause hors fenêtre",
+                .helpText = "Met le jeu en pause quand la fenêtre n'est plus active.",
                 .isDisabled = [] { return IsMobile || speedrun::isActive(); },
             });
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Show FPS Counter",
+                .key = "Compteur d'images/s",
                 .getValue =
                     [] {
                         if (!getSettings().video.enableFpsOverlay.getValue()) {
-                            return Rml::String{"Off"};
+                            return Rml::String{"Désactivé"};
                         }
                         const int idx = getSettings().video.fpsOverlayCorner.getValue();
                         return Rml::String{kFpsOverlayCornerNames[idx]};
@@ -740,7 +733,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             rightPane, [](Pane& pane) {
                 pane.add_button(
                         {
-                            .text = "Off",
+                            .text = "Désactivé",
                             .isSelected =
                                 [] { return !getSettings().video.enableFpsOverlay.getValue(); },
                         })
@@ -767,12 +760,12 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Display the current framerate in a corner of the screen while playing.");
+                    "<br/>Affiche le nombre d'images par seconde dans un coin de l'écran pendant le jeu.");
             });
         config_bool_select(leftPane, rightPane, getSettings().video.rememberWindowSize,
             {
-                .key = "Remember Window Size",
-                .helpText = "Save and restore the previous session's window size when opening Dusklight.",
+                .key = "Retenir la taille de fenêtre",
+                .helpText = "Enregistre la taille de fenêtre de la dernière session et la reprend à l'ouverture de Dusklight.",
                 .onChange =
                     [](bool value) {
                         if (value && !getSettings().video.enableFullscreen) {
@@ -786,31 +779,31 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
 
         config_int_select(leftPane, rightPane, getSettings().video.uiScale,
-            "UI Scale", 
-            "Scales the Dusklight interface relative to the display's DPI scale. Has no effect on the game's UI and HUD.",
+            "Taille de l'interface", 
+            "Agrandit ou réduit l'interface de Dusklight par rapport à l'échelle de l'écran. Sans effet sur l'interface et l'affichage du jeu.",
             50, 200, 25, {}, {}, "%");
 
-        leftPane.add_section("Resolution");
+        leftPane.add_section("Résolution");
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::InternalResolution,
-                .title = "Internal Resolution",
+                .title = "Résolution interne",
                 .helpText = kInternalResolutionHelpText,
             });
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::ShadowResolution,
-                .title = "Shadow Resolution",
+                .title = "Résolution des ombres",
                 .helpText = kShadowResolutionHelpText,
             });
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::Resampler,
-                .title = "Output Resampling",
+                .title = "Rééchantillonnage",
                 .helpText = kResamplerHelpText,
             });
 
-        leftPane.add_section("Post-Processing");
+        leftPane.add_section("Post-traitement");
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::BloomMode,
@@ -820,26 +813,26 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::BloomMultiplier,
-                .title = "Bloom Brightness",
+                .title = "Intensité du bloom",
                 .helpText = kBloomBrightnessHelpText,
             });
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::DepthOfFieldMode,
-                .title = "Depth of Field",
+                .title = "Profondeur de champ",
                 .helpText = kDepthOfFieldHelpText,
             });
 
-        leftPane.add_section("Rendering");
+        leftPane.add_section("Rendu");
         graphics_tuner_control(*this, leftPane, rightPane,
             GraphicsTunerProps{
                 .option = GraphicsOption::TextureReplacements,
-                .title = "Enable Texture Replacements",
+                .title = "Textures de remplacement",
                 .helpText = kTextureReplacementHelpText,
             });
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Unlock Framerate",
+                .key = "Débloquer les images/s",
                 .getValue =
                     [] {
                         return kInterpolationModes[static_cast<u8>(
@@ -870,24 +863,22 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                 pane.add_rml(kUnlockFramerateHelpText);
             });
         config_int_select(leftPane, rightPane, getSettings().video.maxFrameRate,
-            "Framerate Cap", "Limit the framerate to the specified value.", 30, 540, 1,
+            "Limite d'images/s", "Limite la fréquence d'images à la valeur choisie.", 30, 540, 1,
             [] { return getSettings().game.enableFrameInterpolation.getValue() != FrameInterpMode::Capped; },
             [](int) { presentation::update_frame_rate_preference(); });
         config_bool_select(leftPane, rightPane, getSettings().game.enableMapBackground,
             {
-                .key = "Enable Mini-Map Shadows",
-                .helpText = "Render a thick shadow around the mini-map. May impact performance."
+                .key = "Ombre de la mini-carte",
+                .helpText = "Dessine une ombre épaisse autour de la mini-carte. Peut ralentir le jeu."
             });
         config_bool_select(leftPane, rightPane, getSettings().game.disableCutscenePillarboxing,
             {
-                .key = "Disable Cutscene Pillarboxing",
-                .helpText = "Disable black bars on the left and right sides of the screen "
-                            "during some cutscenes, particularly on ultra-wide displays. "
-                            "Visuals beyond the original intended framing may appear buggy.",
+                .key = "Sans bandes latérales",
+                .helpText = "Retire les bandes noires à gauche et à droite de l'écran pendant certaines cinématiques, surtout sur écran ultra-large. Ce qui dépasse le cadrage d'origine peut présenter des défauts.",
             });
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Disable Letterboxing",
+                .key = "Sans bandes haut/bas",
                 .getValue =
                     [] {
                         return kLetterboxModes[static_cast<u8>(getSettings().game.disableLetterboxing.getValue())];
@@ -914,12 +905,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Disable the top and bottom black bars during L-targeting, aiming, "
-                    "cutscenes, dialogue, etc.");
+                    "<br/>Retire les bandes noires en haut et en bas pendant la visée L, la visée d'objet, les cinématiques, les dialogues, etc.");
             });
     });
 
-    add_tab("Input", [this](Rml::Element* content) {
+    add_tab("Commandes", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
@@ -933,40 +923,39 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                 });
         };
 
-        leftPane.add_section("Inputs");
+        leftPane.add_section("Commandes");
         leftPane.register_control(
-            leftPane.add_group_button({.text = "Configure Inputs"}).on_pressed([this] {
+            leftPane.add_group_button({.text = "Configurer les commandes"}).on_pressed([this] {
                 push(std::make_unique<ControllerConfigWindow>());
             }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_text("Open input binding configuration.");
+                pane.add_text("Ouvre la configuration des touches.");
             });
         config_bool_select(leftPane, rightPane, getSettings().game.allowBackgroundInput,
             {
-                .key = "Allow Background Inputs",
-                .helpText = "Allow inputs even when the game window is not focused.",
+                .key = "Commandes en arrière-plan",
+                .helpText = "Accepte les commandes même quand la fenêtre du jeu n'est pas active.",
                 .onChange = [](bool value) { aurora_set_background_input(value); },
             });
 
 #if TOUCH_CONTROLS_AVAILABLE
-        leftPane.add_section("Touch");
-        addOption("Touch Controls", getSettings().game.enableTouchControls,
-            "Enables controls overlay for touch screens.<br/><br/>Press and drag on the left side "
-            "of the screen to move, and on the right side of the screen to control the camera.");
+        leftPane.add_section("Tactile");
+        addOption("Commandes tactiles", getSettings().game.enableTouchControls,
+            "Affiche des commandes à l'écran pour les écrans tactiles.<br/><br/>Appuyez et glissez sur la gauche de l'écran pour vous déplacer, et sur la droite pour diriger la caméra.");
         auto& customizeTouchLayout = leftPane.add_group_button(GroupButton::Props{
-            .text = "Customize Layout",
+            .text = "Personnaliser la disposition",
             .isDisabled = [] { return !getSettings().game.enableTouchControls; },
         });
         leftPane.register_control(customizeTouchLayout.on_pressed(
                                       [this] { push(std::make_unique<TouchControlsEditor>()); }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_text("Open the touch controls layout editor.");
+                pane.add_text("Ouvre l'éditeur de disposition des commandes tactiles.");
             });
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Touch Targeting",
+                .key = "Visée tactile",
                 .getValue =
                     [] {
                         return touch_targeting_label(getSettings().game.touchTargeting.getValue());
@@ -996,113 +985,109 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml(fmt::format("<br/>Hybrid: {}<br/>Hold: {}<br/>Switch: {}",
+                pane.add_rml(fmt::format("<br/>Hybride : {}<br/>Maintenir : {}<br/>Bascule : {}",
                     kTouchTargetingDescriptions[0], kTouchTargetingDescriptions[1],
                     kTouchTargetingDescriptions[2]));
             });
         config_percent_select(leftPane, rightPane, getSettings().game.touchCameraXSensitivity,
-            "Touch Camera X Sensitivity",
-            "Adjusts touch camera horizontal sensitivity.<br/><br/>Applies to touch input only.",
+            "Sensibilité X caméra tactile",
+            "Règle la sensibilité horizontale de la caméra tactile.<br/><br/>Ne concerne que le tactile.",
             25, 400, 5, [] { return !getSettings().game.enableTouchControls; });
         config_percent_select(leftPane, rightPane, getSettings().game.touchCameraYSensitivity,
-            "Touch Camera Y Sensitivity",
-            "Adjusts touch camera vertical sensitivity.<br/><br/>Applies to touch input only.", 25,
+            "Sensibilité Y caméra tactile",
+            "Règle la sensibilité verticale de la caméra tactile.<br/><br/>Ne concerne que le tactile.", 25,
             400, 5, [] { return !getSettings().game.enableTouchControls; });
 #endif
 
-        leftPane.add_section("Camera");
-        addOption("Free Camera", getSettings().game.freeCamera,
-            "Enables free camera control, letting you control the camera fully with the C-Stick.");
+        leftPane.add_section("Caméra");
+        addOption("Caméra libre", getSettings().game.freeCamera,
+            "Active la caméra libre : vous dirigez entièrement la caméra avec le stick C.");
         config_percent_select(leftPane, rightPane, getSettings().game.freeCameraXSensitivity,
-            "Free Camera X Sensitivity",
-            "Adjusts horizontal free camera sensitivity.<br/><br/>Applies to the control stick only.",
+            "Sensibilité X caméra libre",
+            "Règle la sensibilité horizontale de la caméra libre.<br/><br/>Ne concerne que le stick.",
             50, 200, 5, [] { return !getSettings().game.freeCamera; });
         config_percent_select(leftPane, rightPane, getSettings().game.freeCameraYSensitivity,
-            "Free Camera Y Sensitivity",
-            "Adjusts vertical free camera sensitivity.<br/><br/>Applies to the control stick only.",
+            "Sensibilité Y caméra libre",
+            "Règle la sensibilité verticale de la caméra libre.<br/><br/>Ne concerne que le stick.",
             50, 200, 5, [] { return !getSettings().game.freeCamera; });
-        addOption("Invert Camera X Axis", getSettings().game.invertCameraXAxis,
-            "Invert horizontal camera movement.<br/><br/>Applies to the control stick only.");
-        addOption("Invert Camera Y Axis", getSettings().game.invertCameraYAxis,
-            "Invert vertical camera movement.<br/><br/>Applies to the control stick only.",
+        addOption("Inverser l'axe X caméra", getSettings().game.invertCameraXAxis,
+            "Inverse le mouvement horizontal de la caméra.<br/><br/>Ne concerne que le stick.");
+        addOption("Inverser l'axe Y caméra", getSettings().game.invertCameraYAxis,
+            "Inverse le mouvement vertical de la caméra.<br/><br/>Ne concerne que le stick.",
             [] { return !getSettings().game.freeCamera; });
-        addOption("Invert First Person X Axis", getSettings().game.invertFirstPersonXAxis,
-            "Invert horizontal movement while aiming with items or first person camera.<br/><br/>Applies to the control stick only.");
-        addOption("Invert First Person Y Axis", getSettings().game.invertFirstPersonYAxis,
-            "Invert vertical movement while aiming with items or first person camera.<br/><br/>Applies to the control stick only.");
+        addOption("Inverser l'axe X subjectif", getSettings().game.invertFirstPersonXAxis,
+            "Inverse le mouvement horizontal en visant avec un objet ou en vue subjective.<br/><br/>Ne concerne que le stick.");
+        addOption("Inverser l'axe Y subjectif", getSettings().game.invertFirstPersonYAxis,
+            "Inverse le mouvement vertical en visant avec un objet ou en vue subjective.<br/><br/>Ne concerne que le stick.");
 
-        leftPane.add_section("Gyro");
-        addOption("Gyro Aim", getSettings().game.enableGyroAim,
-            "Enables gyro controls while in look mode, aiming a hawk, and aiming "
-            "supported items.<br/><br/>Supported items include the Slingshot, Gale Boomerang, "
-            "Hero's Bow, Clawshot(s), Ball and Chain, and Dominion Rod.");
-        addOption("Gyro Rollgoal", getSettings().game.enableGyroRollgoal,
-            "Enables gyro controls for Rollgoal in Hena's Cabin.");
+        leftPane.add_section("Gyroscope");
+        addOption("Visée au gyroscope", getSettings().game.enableGyroAim,
+            "Active le gyroscope en vue libre, pour guider un faucon et pour viser avec les objets compatibles.<br/><br/>Objets compatibles : Lance-pierre, Boomerang, Arc du héros, Grappin(s), Boulet et Bâton Anima.");
+        addOption("Rollgoal au gyroscope", getSettings().game.enableGyroRollgoal,
+            "Active le gyroscope pour le Rollgoal du chalet d'Hena.");
         config_percent_select(leftPane, rightPane, getSettings().game.gyroSensitivityY,
-            "Gyro Pitch Sensitivity", "Controls vertical gyro aiming sensitivity.", 25, 400, 5,
+            "Sensibilité verticale gyro", "Règle la sensibilité verticale de la visée au gyroscope.", 25, 400, 5,
             [] { return !gyro_enabled(); });
         config_percent_select(leftPane, rightPane, getSettings().game.gyroSensitivityX,
-            "Gyro Yaw Sensitivity", "Controls horizontal gyro aiming sensitivity.", 25, 400, 5,
+            "Sensibilité horizontale gyro", "Règle la sensibilité horizontale de la visée au gyroscope.", 25, 400, 5,
             [] { return !gyro_enabled(); });
         config_percent_select(leftPane, rightPane, getSettings().game.gyroSensitivityRollgoal,
-            "Rollgoal Sensitivity", "Controls how strongly gyro input tilts the Rollgoal table.",
+            "Sensibilité du Rollgoal", "Règle la force avec laquelle le gyroscope incline le plateau du Rollgoal.",
             25, 400, 5,
             [] { return !getSettings().game.enableGyroRollgoal; });
-        config_percent_select(leftPane, rightPane, getSettings().game.gyroDeadband, "Gyro Deadband",
-            "Ignores small gyro movement to reduce drift and jitter.", 0, 50, 1,
+        config_percent_select(leftPane, rightPane, getSettings().game.gyroDeadband, "Zone morte gyro",
+            "Ignore les petits mouvements du gyroscope pour limiter la dérive et les tremblements.", 0, 50, 1,
             [] { return !gyro_enabled(); });
         config_percent_select(leftPane, rightPane, getSettings().game.gyroSmoothing,
-            "Gyro Smoothing", "Higher values smooth gyro input over time.", 0, 100, 1,
+            "Lissage gyro", "Plus la valeur est haute, plus le mouvement du gyroscope est lissé.", 0, 100, 1,
             [] { return !gyro_enabled(); });
-        addOption("Invert Gyro Pitch", getSettings().game.gyroInvertPitch,
-            "Invert vertical gyro aiming.", [] { return !gyro_enabled(); });
-        addOption("Invert Gyro Yaw", getSettings().game.gyroInvertYaw,
-            "Invert horizontal gyro aiming.", [] { return !gyro_enabled(); });
+        addOption("Inverser la verticale gyro", getSettings().game.gyroInvertPitch,
+            "Inverse la visée verticale au gyroscope.", [] { return !gyro_enabled(); });
+        addOption("Inverser l'horizontale gyro", getSettings().game.gyroInvertYaw,
+            "Inverse la visée horizontale au gyroscope.", [] { return !gyro_enabled(); });
 
-        leftPane.add_section("Mouse");
-        addOption("Mouse Aim", getSettings().game.enableMouseAim,
-            "Enables mouse input while in look mode, aiming a hawk, and aiming "
-            "supported items.<br/><br/>Supported items include the Slingshot, Gale Boomerang, "
-            "Hero's Bow, Clawshot(s), Ball and Chain, and Dominion Rod.");
-        addOption("Mouse Camera", getSettings().game.enableMouseCamera,
-            "Enables mouse input for controlling the third-person camera.");
+        leftPane.add_section("Souris");
+        addOption("Visée à la souris", getSettings().game.enableMouseAim,
+            "Active la souris en vue libre, pour guider un faucon et pour viser avec les objets compatibles.<br/><br/>Objets compatibles : Lance-pierre, Boomerang, Arc du héros, Grappin(s), Boulet et Bâton Anima.");
+        addOption("Caméra à la souris", getSettings().game.enableMouseCamera,
+            "Active la souris pour diriger la caméra derrière Link.");
         config_percent_select(leftPane, rightPane, getSettings().game.mouseAimSensitivity,
-            "Mouse Aim Sensitivity", "Controls mouse aim sensitivity.", 25, 400, 5,
+            "Sensibilité visée souris", "Règle la sensibilité de la visée à la souris.", 25, 400, 5,
             [] { return !getSettings().game.enableMouseAim; });
         config_percent_select(leftPane, rightPane, getSettings().game.mouseCameraSensitivity,
-            "Mouse Camera Sensitivity", "Controls mouse camera sensitivity.", 25, 400, 5,
+            "Sensibilité caméra souris", "Règle la sensibilité de la caméra à la souris.", 25, 400, 5,
             [] { return !getSettings().game.enableMouseCamera; });
-        addOption("Invert Mouse Y", getSettings().game.invertMouseY,
-            "Invert vertical mouse control for both aiming and camera.",
+        addOption("Inverser Y souris", getSettings().game.invertMouseY,
+            "Inverse le mouvement vertical de la souris, pour la visée et la caméra.",
             [] { return !getSettings().game.enableMouseAim || !getSettings().game.enableMouseCamera; });
 
-        leftPane.add_section("Gameplay");
-        addOption("Mouse/Touch in Menus", getSettings().game.enableMenuPointer,
-            "Enables mouse and touch input for supported in-game menus.");
-        addOption("Invert Air/Swim X Axis", getSettings().game.invertAirSwimX,
-            "Invert horizontal movement while flying or swimming.");
-        addOption("Invert Air/Swim Y Axis", getSettings().game.invertAirSwimY,
-            "Invert vertical movement while flying or swimming.");
-        addOption("Swap Direct Select Input", getSettings().game.swapDirectSelect,
-            "Swap the controls for using Direct Select on the item wheel, making Direct Select the default and holding L to scroll the wheel.");
+        leftPane.add_section("Jeu");
+        addOption("Souris/tactile dans les menus", getSettings().game.enableMenuPointer,
+            "Active la souris et le tactile dans les menus du jeu compatibles.");
+        addOption("Inverser l'axe X vol/nage", getSettings().game.invertAirSwimX,
+            "Inverse le mouvement horizontal en vol ou à la nage.");
+        addOption("Inverser l'axe Y vol/nage", getSettings().game.invertAirSwimY,
+            "Inverse le mouvement vertical en vol ou à la nage.");
+        addOption("Inverser la sélection directe", getSettings().game.swapDirectSelect,
+            "Inverse les commandes de la sélection directe sur la roue des objets : la sélection directe devient la règle, et on maintient L pour faire tourner la roue.");
 
-        leftPane.add_section("Tools");
-        addOption("Turbo Key", getSettings().game.enableTurboKeybind,
-            "Hold Tab to increase game speed by up to 4x.",
+        leftPane.add_section("Outils");
+        addOption("Touche turbo", getSettings().game.enableTurboKeybind,
+            "Maintenez Tab pour accélérer le jeu jusqu'à 4 fois.",
             [] { return speedrun::isActive(); });
-        addOption("Reset Key (" + Rml::String{hotkeys::DO_RESET} + ")",
+        addOption("Touche de réinitialisation (" + Rml::String{hotkeys::DO_RESET} + ")",
             getSettings().game.enableResetKeybind,
-            "Press " + Rml::String{hotkeys::DO_RESET} + " to reset the game.");
+            "Appuyez sur " + Rml::String{hotkeys::DO_RESET} + " pour réinitialiser le jeu.");
     });
 
     add_tab("Audio", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
-        leftPane.add_section("Output");
+        leftPane.add_section("Sortie");
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Output Mode",
+                .key = "Mode de sortie",
                 .getValue = [] {
                     const auto idx = static_cast<int>(getSettings().audio.outputMode.getValue());
                     return Rml::String{kAudioOutputModeNames[idx]};
@@ -1132,7 +1117,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         leftPane.add_section("Volume");
         leftPane.register_control(
             leftPane.add_child<NumberButton>(NumberButton::Props{
-                .key = "Master Volume",
+                .key = "Volume général",
                 .getValue = [] { return getSettings().audio.masterVolume.getValue(); },
                 .setValue =
                     [](int value) {
@@ -1150,11 +1135,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_text("Adjusts the volume of all sounds in the game.");
+                pane.add_text("Règle le volume de tous les sons du jeu.");
             });
         leftPane.register_control(
             leftPane.add_child<NumberButton>(NumberButton::Props{
-                .key = "Main Music Volume",
+                .key = "Volume de la musique",
                 .getValue = [] { return getSettings().audio.mainMusicVolume.getValue(); },
                 .setValue =
                     [](int value) {
@@ -1171,36 +1156,36 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_text("Adjusts the volume of all music in the game.");
+                pane.add_text("Règle le volume de toutes les musiques du jeu.");
             });
 
-        leftPane.add_section("Effects");
+        leftPane.add_section("Effets");
         config_bool_select(leftPane, rightPane, getSettings().audio.enableReverb,
             {
-                .key = "Enable Reverb",
-                .helpText = "Enables the reverb effect in game audio.",
+                .key = "Activer la réverbération",
+                .helpText = "Active l'effet de réverbération dans le son du jeu.",
                 .onChange = [](bool value) { audio::SetEnableReverb(value); },
             });
         config_bool_select(leftPane, rightPane, getSettings().audio.menuSounds,
             {
-                .key = "Dusklight Menu Sounds",
-                .helpText = "Play sound effects when navigating the Dusklight menu.",
+                .key = "Sons du menu Dusklight",
+                .helpText = "Joue des bruitages quand on navigue dans le menu de Dusklight.",
             });
 
-        leftPane.add_section("Tweaks");
+        leftPane.add_section("Réglages fins");
         config_bool_select(leftPane, rightPane, getSettings().game.noLowHpSound,
             {
-                .key = "No Low HP Sound",
-                .helpText = "Disable the beeping sound when having low health.",
+                .key = "Sans bip de vie faible",
+                .helpText = "Coupe le bip quand il reste peu de cœurs.",
             });
         config_bool_select(leftPane, rightPane, getSettings().game.midnasLamentNonStop,
             {
-                .key = "Non-Stop Midna's Lament",
-                .helpText = "Prevents enemy music while Midna's Lament is playing.",
+                .key = "Lamentation de Midona sans pause",
+                .helpText = "Empêche la musique des ennemis de couper la Lamentation de Midona.",
             });
     });
 
-    add_tab("Gameplay", [this](Rml::Element* content) {
+    add_tab("Jeu", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
@@ -1217,28 +1202,27 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             add_speedrun_disabled_option(leftPane, rightPane, value, key, helpText);
         };
 
-        leftPane.add_section("General");
-        addOption("Mirror Mode", getSettings().game.enableMirrorMode,
-            "Mirrors the world horizontally, matching the Wii version of the game.");
-        addOption("Minimal HUD", getSettings().game.minimalHUD,
-            "Disables the elements of the main HUD of the game.<br/>Useful for a more immersive "
-            "experience.");
+        leftPane.add_section("Général");
+        addOption("Mode miroir", getSettings().game.enableMirrorMode,
+            "Inverse le monde de gauche à droite, comme la version Wii.");
+        addOption("Affichage réduit", getSettings().game.minimalHUD,
+            "Masque les éléments principaux de l'affichage du jeu.<br/>Pour une immersion plus forte.");
         config_percent_select(leftPane, rightPane, getSettings().game.hudScale,
-            "HUD Scale",
-            "Scales the size of the gameplay HUD (hearts, buttons, mini-map, etc.). Does not affect dialog boxes or menus.",
+            "Taille de l'affichage",
+            "Règle la taille de l'affichage en jeu (cœurs, boutons, mini-carte, etc.). Sans effet sur les boîtes de dialogue et les menus.",
             50, 200, 5,
             [] { return getSettings().game.minimalHUD.getValue(); });
-        addOption("Restore Wii 1.0 Glitches", getSettings().game.restoreWiiGlitches,
-            "Restores patched glitches from Wii USA 1.0, the first released version.");
-        addOption("Enable Rotating Link Doll", getSettings().game.enableLinkDollRotation,
-            "Enables rotating Link in the collection menu with the C-Stick.");
-        addOption("Hide Owl Statue Markers", getSettings().game.removeQuestMapMarkers,
-            "Removes completed Owl Statue markers from the map and Minimap.");
+        addOption("Bugs de la Wii 1.0", getSettings().game.restoreWiiGlitches,
+            "Remet les bugs corrigés depuis la Wii USA 1.0, la toute première version sortie.");
+        addOption("Poupée de Link qui tourne", getSettings().game.enableLinkDollRotation,
+            "Permet de faire tourner Link avec le stick C dans le menu Collection.");
+        addOption("Masquer les statues de hibou", getSettings().game.removeQuestMapMarkers,
+            "Retire les statues de hibou déjà faites de la carte et de la mini-carte.");
 
-        leftPane.add_section("Difficulty");
+        leftPane.add_section("Difficulté");
         leftPane.register_control(
             leftPane.add_child<NumberButton>(NumberButton::Props{
-                .key = "Damage Multiplier",
+                .key = "Multiplicateur de dégâts",
                 .getValue = [] { return getSettings().game.damageMultiplier.getValue(); },
                 .setValue =
                     [](int value) {
@@ -1257,58 +1241,57 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_text("Multiplies incoming damage.");
+                pane.add_text("Multiplie les dégâts reçus.");
             });
         addSpeedrunDisabledOption(
-            "Instant Death", getSettings().game.instantDeath, "Any hit will instantly kill you.");
-        addSpeedrunDisabledOption("No Heart Drops", getSettings().game.noHeartDrops,
-            "Hearts will never drop from enemies, pots, and various other places.");
+            "Mort instantanée", getSettings().game.instantDeath, "Le moindre coup vous tue.");
+        addSpeedrunDisabledOption("Pas de cœurs à ramasser", getSettings().game.noHeartDrops,
+            "Les cœurs ne tombent plus des ennemis, des jarres et d'ailleurs.");
 
-        leftPane.add_section("Quality of Life");
-        addOption("Bigger Wallets", getSettings().game.biggerWallets,
-            "Wallet sizes are like in the HD version. (500, 1000, 2000)");
-        addOption("Disable Rupee Cutscenes", getSettings().game.disableRupeeCutscenes,
-            "Rupees will not play cutscenes after you have collected them the first time.");
-        addSpeedrunDisabledOption("Faster Scene Transitions", getSettings().game.fastTransitions,
-            "Reduces how long the transitions take when changing maps.");
-        addOption("Faster Climbing", getSettings().game.fastClimbing,
-            "Quicker climbing on ladders and vines like the HD version.");
-        addOption("Faster Tears of Light", getSettings().game.fastTears,
-            "Tears of Light dropped by Shadow Insects pop out faster like the HD version.");
-        addSpeedrunDisabledOption("Autosave", getSettings().game.autoSave,
-            "Autosaves the game when going to a new area or opening a dungeon door.");
-        addOption("Instant Saves", getSettings().game.instantSaves,
-            "Skips the delay when writing to the Memory Card.");
-        addOption("Hold B for Instant Text", getSettings().game.instantText,
-            "Makes text scroll immediately by holding B.");
-        addSpeedrunDisabledOption("Hold Button to Mash", getSettings().game.holdToMash,
-            "Hold the indicated button to mash automatically.");
-        addOption("No Climbing Miss Animation", getSettings().game.noMissClimbing,
-            "Prevents Link from playing a struggle animation when grabbing ledges or "
-            "climbing on vines.");
-        addOption("No Rupee Returns", getSettings().game.noReturnRupees,
-            "Always collect Rupees even if your Wallet is too full.");
-        addOption("No Sword Recoil", getSettings().game.noSwordRecoil,
-            "Link will not recoil when his sword hits walls.");
-        addOption("No 2nd Fish for Cat", getSettings().game.no2ndFishForCat,
-            "Skip needing to catch a second fish for Sera's cat.");
-        addOption("Button Fishing", getSettings().game.buttonFishing,
-            "Allow fishing with the Fishing Rod using the button the item is assigned to.");
-        addOption("Show Poe Count on Map", getSettings().game.enhancedMapMenus,
-            "Displays collected/total number of Poe Souls for a region on the map.");
-        addSpeedrunDisabledOption("Sun's Song (R+X)", getSettings().game.sunsSong,
-            "Allows Wolf Link to howl and change the time of day.");
-        addOption("Quick Transform (R+Y)", getSettings().game.enableQuickTransform,
-            "Transform instantly by pressing R and Y simultaneously.");
-        addOption("Aiming Reticle", getSettings().game.aimingReticle,
-            "Shows the aiming reticle for bow and slingshot.");
+        leftPane.add_section("Confort de jeu");
+        addOption("Bourses plus grandes", getSettings().game.biggerWallets,
+            "Contenance des bourses comme dans la version HD (500, 1000, 2000).");
+        addOption("Sans cinématique de rubis", getSettings().game.disableRupeeCutscenes,
+            "Les rubis ne déclenchent plus de cinématique une fois ramassés la première fois.");
+        addSpeedrunDisabledOption("Transitions plus rapides", getSettings().game.fastTransitions,
+            "Raccourcit les transitions quand on change de lieu.");
+        addOption("Escalade plus rapide", getSettings().game.fastClimbing,
+            "Grimpe plus vite aux échelles et aux lianes, comme la version HD.");
+        addOption("Larmes de lumière plus rapides", getSettings().game.fastTears,
+            "Les Larmes de lumière lâchées par les insectes des ténèbres sortent plus vite, comme la version HD.");
+        addSpeedrunDisabledOption("Sauvegarde auto", getSettings().game.autoSave,
+            "Sauvegarde le jeu quand on arrive dans une nouvelle zone ou qu'on ouvre une porte de donjon.");
+        addOption("Sauvegarde instantanée", getSettings().game.instantSaves,
+            "Supprime l'attente pendant l'écriture sur la carte mémoire.");
+        addOption("B maintenu = texte instantané", getSettings().game.instantText,
+            "Fait défiler le texte d'un coup en maintenant B.");
+        addSpeedrunDisabledOption("Maintenir pour marteler", getSettings().game.holdToMash,
+            "Maintenez le bouton indiqué pour qu'il soit martelé tout seul.");
+        addOption("Sans ratage d'escalade", getSettings().game.noMissClimbing,
+            "Link ne joue plus l'animation où il peine à s'accrocher aux rebords ou aux lianes.");
+        addOption("Pas de rubis rendus", getSettings().game.noReturnRupees,
+            "Ramasse toujours les rubis, même quand la bourse est pleine.");
+        addOption("Pas de recul de l'épée", getSettings().game.noSwordRecoil,
+            "Link ne recule plus quand son épée frappe un mur.");
+        addOption("Pas de 2e poisson pour le chat", getSettings().game.no2ndFishForCat,
+            "Plus besoin de pêcher un deuxième poisson pour le chat de Sera.");
+        addOption("Pêche au bouton", getSettings().game.buttonFishing,
+            "Permet de pêcher avec le bouton où la canne à pêche est assignée.");
+        addOption("Esprits sur la carte", getSettings().game.enhancedMapMenus,
+            "Affiche sur la carte le nombre d'âmes d'Esprits trouvées / au total pour chaque région.");
+        addSpeedrunDisabledOption("Chant du soleil (R+X)", getSettings().game.sunsSong,
+            "Permet à Link loup de hurler pour changer le moment de la journée.");
+        addOption("Transformation rapide (R+Y)", getSettings().game.enableQuickTransform,
+            "Se transforme d'un coup en appuyant sur R et Y en même temps.");
+        addOption("Réticule de visée", getSettings().game.aimingReticle,
+            "Affiche le réticule de visée pour l'arc et le lance-pierre.");
 
-        leftPane.add_section("Speedrunning");
+        leftPane.add_section("Speedrun");
         config_bool_select(leftPane, rightPane, getSettings().game.speedrunMode,
             {
-                .key = "Speedrun Mode",
+                .key = "Mode speedrun",
                 .helpText =
-                    "Enables Speedrun game mode option in the Dusklight launch menu.",
+                    "Ajoute le mode de jeu Speedrun au menu de lancement de Dusklight.",
                 .onChange =
                     [this](bool enabled) {
                         if (enabled) {
@@ -1324,9 +1307,8 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
         config_bool_select(leftPane, rightPane, getSettings().game.liveSplitEnabled,
             {
-                .key = "LiveSplit Connection",
-                .helpText = "Connect to LiveSplit server on localhost:16834. For this to work you must right click LiveSplit, and turn on Control -> Start TCP Server."
-                " To see IGT in LiveSplit you must change your comparison to Game Time.",
+                .key = "Connexion LiveSplit",
+                .helpText = "Se connecte au serveur LiveSplit sur localhost:16834. Pour que ça marche, faites un clic droit sur LiveSplit et activez Control -> Start TCP Server. Pour voir l'IGT dans LiveSplit, réglez la comparaison sur Game Time.",
                 .onChange =
                     [](bool enabled) {
                         if (enabled) {
@@ -1339,13 +1321,13 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             });
         config_bool_select(leftPane, rightPane, getSettings().game.showSpeedrunRTATimer,
             {
-                .key = "Show RTA",
-                .helpText = "Display the RTA timer. IGT is always visible.",
+                .key = "Afficher le RTA",
+                .helpText = "Affiche le chrono RTA (temps réel). L'IGT (temps de jeu) est toujours visible.",
                 .isDisabled = [] { return !speedrun::isActive(); },
             });
     });
 
-    add_tab("Cheats", [this](Rml::Element* content) {
+    add_tab("Triches", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
@@ -1354,32 +1336,32 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             add_speedrun_disabled_option(leftPane, rightPane, value, key, helpText);
         };
 
-        leftPane.add_section("Resources");
-        addCheat("Infinite Hearts", getSettings().game.infiniteHearts, "Keeps your health full.");
+        leftPane.add_section("Ressources");
+        addCheat("Cœurs infinis", getSettings().game.infiniteHearts, "Garde votre vie au maximum.");
         addCheat(
-            "Infinite Arrows", getSettings().game.infiniteArrows, "Keeps your arrow count full.");
-        addCheat("Infinite Seeds", getSettings().game.infiniteSeeds, "Keeps your slingshot pellets (seeds) full.");
-        addCheat("Infinite Bombs", getSettings().game.infiniteBombs, "Keeps all bomb bags full.");
-        addCheat("Infinite Oil", getSettings().game.infiniteOil, "Keeps your lantern oil full.");
-        addCheat("Infinite Oxygen", getSettings().game.infiniteOxygen,
-            "Keeps your underwater oxygen meter full.");
+            "Flèches infinies", getSettings().game.infiniteArrows, "Garde votre stock de flèches plein.");
+        addCheat("Graines infinies", getSettings().game.infiniteSeeds, "Garde vos munitions de lance-pierre (graines) au maximum.");
+        addCheat("Bombes infinies", getSettings().game.infiniteBombs, "Garde tous les sacs de bombes pleins.");
+        addCheat("Huile infinie", getSettings().game.infiniteOil, "Garde la lanterne pleine d'huile.");
+        addCheat("Oxygène infini", getSettings().game.infiniteOxygen,
+            "Garde la jauge d'oxygène sous l'eau pleine.");
         addCheat(
-            "Infinite Rupees", getSettings().game.infiniteRupees, "Keeps your rupee count full.");
-        addCheat("No Item Timer", getSettings().game.enableIndefiniteItemDrops,
-            "Item drops such as rupees and hearts will never disappear after they drop.");
+            "Rubis infinis", getSettings().game.infiniteRupees, "Garde votre bourse de rubis pleine.");
+        addCheat("Objets permanents", getSettings().game.enableIndefiniteItemDrops,
+            "Les objets lâchés, comme les rubis et les cœurs, ne disparaissent plus.");
 
-        leftPane.add_section("Abilities");
+        leftPane.add_section("Capacités");
 
         addCheat(
-            "Moon Jump (R+A)", getSettings().game.moonJump, "Hold R and A to rise into the air.");
+            "Saut lunaire (R+A)", getSettings().game.moonJump, "Maintenez R et A pour vous élever dans les airs.");
         addCheat(
-            "Easy Quick Spin (R+B)", getSettings().game.easyQuickSpin, "Hold R to always do a Quick Spin when attacking with B.");
+            "Attaque tournoyante facile (R+B)", getSettings().game.easyQuickSpin, "Maintenez R pour faire une attaque tournoyante à chaque coup avec B.");
 
-        addCheat("Super Clawshot", getSettings().game.superClawshot,
-            "Extends Clawshot behavior beyond the normal game rules.");
+        addCheat("Super grappin", getSettings().game.superClawshot,
+            "Étend le grappin au-delà des règles normales du jeu.");
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Always Greatspin",
+                .key = "Super attaque tournoyante permanente",
                 .getValue =
                     [] {
                         return kAlwaysGreatspinModes[static_cast<u8>(
@@ -1409,19 +1391,19 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml("<br/>Allows the Great Spin attack without requiring full health.");
+                pane.add_rml("<br/>Permet la super attaque tournoyante sans avoir toute sa vie.");
             });
-        addCheat("Fast Iron Boots", getSettings().game.enableFastIronBoots,
-            "Speeds up movement while heavy, including wearing the Iron Boots, holding the Ball and Chain, wearing Magic Armor without rupees, etc.");
-        addCheat("Can Transform Anywhere", getSettings().game.canTransformAnywhere,
-            "Allows transforming even if NPCs are looking.");
-        addCheat("Fast Roll", getSettings().game.fastRoll,
-            "Makes Link's roll animation and movement twice as fast.");
-        addCheat("Fast Spinner", getSettings().game.fastSpinner,
-            "Speeds up Spinner movement while holding R.");
+        addCheat("Bottes de plomb rapides", getSettings().game.enableFastIronBoots,
+            "Accélère les déplacements quand Link est alourdi : bottes de plomb, boulet en main, armure magique sans rubis, etc.");
+        addCheat("Transformation partout", getSettings().game.canTransformAnywhere,
+            "Permet de se transformer même sous le regard des habitants.");
+        addCheat("Roulade rapide", getSettings().game.fastRoll,
+            "Rend l'animation et le déplacement de la roulade de Link deux fois plus rapides.");
+        addCheat("Aéroroue rapide", getSettings().game.fastSpinner,
+            "Accélère l'Aéroroue en maintenant R.");
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Magic Armor Behavior",
+                .key = "Comportement de l'armure magique",
                 .getValue =
                     [] {
                         return kMagicArmorModes[static_cast<u8>(
@@ -1450,10 +1432,10 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(
-                    "<br/>Control the behavior of the Magic Armor.");
+                    "<br/>Règle le comportement de l'armure magique.");
             });
-        addCheat("Invincible Enemies", getSettings().game.invincibleEnemies,
-            "Prevents enemies from taking damage.");
+        addCheat("Ennemis invincibles", getSettings().game.invincibleEnemies,
+            "Les ennemis ne subissent plus de dégâts.");
     });
 
     add_tab("Interface", [this](Rml::Element* content) {
@@ -1463,25 +1445,23 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         leftPane.add_section("Dusklight");
 #if DUSK_CAN_OPEN_DATA_FOLDER
         leftPane.register_control(
-            leftPane.add_button("Open Data Folder").on_pressed([] {
+            leftPane.add_button("Ouvrir le dossier de données").on_pressed([] {
                 mDoAud_seStartMenu(kSoundClick);
                 data::open_data_path();
             }),
             rightPane, [](Pane& pane) {
                 pane.add_text(
-                    "Open the folder where Dusklight stores settings, saves, logs, texture "
-                    "replacements, and other app data.");
+                    "Ouvre le dossier où Dusklight range les réglages, les sauvegardes, les journaux, les textures de remplacement et les autres données de l'appli.");
             });
 #endif
-        leftPane.register_control(leftPane.add_button("Restart to Main Menu").on_pressed([this] {
+        leftPane.register_control(leftPane.add_button("Revenir au menu principal").on_pressed([this] {
             mDoAud_seStartMenu(kSoundClick);
             pop();
             prelaunch_state().returnToPrelaunchOnReset = true;
             JUTGamePad::C3ButtonReset::sResetSwitchPushing = true;
         }),
             rightPane, [](Pane& pane) {
-                pane.add_text("Restart Dusklight to the pre-launch menu to change settings, game "
-                              "modes, or mods.");
+                pane.add_text("Redémarre Dusklight sur le menu de lancement pour changer les réglages, les modes de jeu ou les mods.");
             });
         leftPane.register_control(
             leftPane.add_select_button({
@@ -1490,12 +1470,12 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                     const bool ach = getSettings().game.enableAchievementToasts.getValue();
                     const bool ctl = getSettings().game.enableControllerToasts.getValue();
                     if (!ach && !ctl) {
-                        return Rml::String{"Off"};
+                        return Rml::String{"Désactivé"};
                     }
                     if (ach && ctl) {
-                        return Rml::String{"All"};
+                        return Rml::String{"Toutes"};
                     }
-                    return Rml::String{"Some"};
+                    return Rml::String{"Certaines"};
                 },
                 .isModified = [] {
                     const auto& ach = getSettings().game.enableAchievementToasts;
@@ -1505,13 +1485,13 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             }),
             rightPane, [](Pane& pane) {
                 pane.clear();
-                pane.add_button("Select All").on_pressed([] {
+                pane.add_button("Tout cocher").on_pressed([] {
                     mDoAud_seStartMenu(kSoundItemChange);
                     getSettings().game.enableAchievementToasts.setValue(true);
                     getSettings().game.enableControllerToasts.setValue(true);
                     config::save();
                 });
-                pane.add_button("Select None").on_pressed([] {
+                pane.add_button("Tout décocher").on_pressed([] {
                     mDoAud_seStartMenu(kSoundItemChange);
                     getSettings().game.enableAchievementToasts.setValue(false);
                     getSettings().game.enableControllerToasts.setValue(false);
@@ -1521,7 +1501,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                 pane.add_section("Types");
                 pane.add_button(
                     {
-                        .text = "Achievements",
+                        .text = "Succès",
                         .isSelected =
                         [] {
                             return getSettings().game.enableAchievementToasts.getValue();
@@ -1535,7 +1515,7 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                     });
                 pane.add_button(
                     {
-                        .text = "Missing Device",
+                        .text = "Appareil manquant",
                         .isSelected =
                             [] { return getSettings().game.enableControllerToasts.getValue(); },
                     })
@@ -1545,11 +1525,11 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         v.setValue(!v.getValue());
                         config::save();
                     });
-                pane.add_rml("<br/>Choose which notifications can be displayed.");
+                pane.add_rml("<br/>Choisit les notifications qui peuvent s'afficher.");
             });
 #if BOREALIS_HAS_SENTRY
         auto& crashReporting = leftPane.add_child<BoolButton>(BoolButton::Props{
-            .key = "Crash Reporting",
+            .key = "Rapports de plantage",
             .getValue =
                 [] { return borealis::sentry::get_consent() == borealis::sentry::Consent::Given; },
             .setValue = [](bool enabled) { borealis::sentry::set_consent(enabled); },
@@ -1562,36 +1542,30 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         });
         leftPane.register_control(crashReporting, rightPane, [](Pane& pane) {
             pane.clear();
-            pane.add_rml("Dusklight can automatically send crash reports to the developers. Crash "
-                         "reports contain the following:<br/>• Operating system version<br/>• CPU "
-                         "architecture<br/>• GPU model & driver version<br/>• File paths (may "
-                         "include account username)<br/>• Stack trace");
+            pane.add_rml("Dusklight peut envoyer tout seul des rapports de plantage aux développeurs. Ils contiennent :<br/>• la version du système<br/>• l'architecture du processeur<br/>• le modèle de carte graphique et la version du pilote<br/>• les chemins des fichiers (peuvent contenir votre nom d'utilisateur)<br/>• la trace d'exécution");
         });
 #endif
         config_bool_select(leftPane, rightPane, getSettings().backend.skipPreLaunchUI,
             {
-                .key = "Skip Dusklight Main Menu",
+                .key = "Sauter le menu de Dusklight",
                 .helpText =
-                    "When starting Dusklight, skip the main menu and boot straight into the "
-                    "game if a disc image is available.<br/><br/>Note: If any mods register game "
-                    "modes, this option will be ignored.",
+                    "Au démarrage, saute le menu principal et lance directement le jeu si une image disque est disponible.<br/><br/>Note : si un mod ajoute des modes de jeu, ce réglage est ignoré.",
             });
         config_bool_select(leftPane, rightPane, getSettings().backend.showPipelineCompilation,
             {
-                .key = "Show Shader Compilation",
-                .helpText = "Show an overlay when shaders are being compiled for your hardware.",
+                .key = "Afficher la compilation des shaders",
+                .helpText = "Affiche un message quand les shaders sont compilés pour votre matériel.",
             });
         config_bool_select(leftPane, rightPane, getSettings().backend.checkForUpdates,
             {
-                .key = "Check for Dusklight Updates",
-                .helpText = "Checks GitHub releases for a new Dusklight version on startup.<br/><br/>"
-                            "No personal information is transmitted or collected.",
+                .key = "Chercher les mises à jour",
+                .helpText = "Vérifie au démarrage sur GitHub si une nouvelle version de Dusklight est sortie.<br/><br/>Aucune donnée personnelle n'est envoyée ni collectée.",
             });
 #if BOREALIS_HAS_DISCORD
         config_bool_select(leftPane, rightPane, getSettings().game.enableDiscordPresence,
             {
-                .key = "Enable Discord Rich Presence",
-                .helpText = "Enable Dusklight to integrate with Discord Rich Presence. This allows Discord to show your status in-game.",
+                .key = "Activer Discord Rich Presence",
+                .helpText = "Permet à Dusklight de s'afficher sur Discord : Discord montre votre statut en jeu.",
                 .onChange = [](bool enabled) {
                     if (enabled) {
                         discord::initialize();
@@ -1603,29 +1577,27 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
 #endif
         config_bool_select(leftPane, rightPane, getSettings().backend.enableAdvancedSettings,
             {
-                .key = "Enable Advanced Settings",
+                .key = "Réglages avancés",
                 .icon = "warning",
-                .helpText = "Show advanced settings and debugging tools with "
-                            "Shift+F1.<br/><br/><icon class=\"warning\"/> WARNING: Debugging tools "
-                            "can easily break your game. Do not use on a regular save!",
+                .helpText = "Affiche les réglages avancés et les outils de débogage avec Maj+F1.<br/><br/><icon class=\"warning\"/> ATTENTION : les outils de débogage peuvent facilement casser votre partie. Ne les utilisez pas sur une sauvegarde normale !",
                 .onChange = [](bool) { MenuBar::refresh_tabs(); },
                 .isDisabled = [] { return speedrun::isActive(); },
             });
         config_bool_select(leftPane, rightPane, getSettings().game.showInputViewer,
             {
-                .key = "Show Input Viewer",
-                .helpText = "Display a controller input overlay while playing.",
+                .key = "Afficher les commandes",
+                .helpText = "Affiche à l'écran les boutons pressés pendant le jeu.",
             });
         config_bool_select(leftPane, rightPane, getSettings().game.showInputViewerGyro,
             {
-                .key = "Show Gyro Input Viewer",
-                .helpText = "Show gyro sensor values in the input viewer.",
+                .key = "Afficher le gyroscope",
+                .helpText = "Affiche les valeurs du gyroscope dans l'affichage des commandes.",
                 .isDisabled = [] { return !getSettings().game.showInputViewer; },
             });
-        leftPane.add_section("Game");
+        leftPane.add_section("Jeu");
         leftPane.register_control(
             leftPane.add_select_button({
-                .key = "Menu Scaling Mode",
+                .key = "Mise à l'échelle des menus",
                 .getValue =
                     [] {
                         return kMenuScalingModeLabels[static_cast<u8>(
@@ -1655,31 +1627,29 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                             config::save();
                         });
                 }
-                pane.add_rml("<br/>Changes how the Collection and File Select menus scale to your "
-                             "aspect ratio.");
+                pane.add_rml("<br/>Change la façon dont les menus Collection et Sélection de partie s'adaptent au format de l'écran.");
             });
         config_bool_select(leftPane, rightPane, getSettings().game.hideTvSettingsScreen,
             {
-                .key = "Skip TV Settings Screen",
-                .helpText = "Skips the TV calibration screen shown when loading a save.",
+                .key = "Sauter l'écran de réglage TV",
+                .helpText = "Saute l'écran de calibrage TV affiché au chargement d'une sauvegarde.",
             });
         add_speedrun_disabled_option(leftPane, rightPane, getSettings().game.recordingMode,
-            "Recording Mode",
-            "Disables the game HUD and all background music.<br/><br/>Useful for recording footage.");
+            "Mode enregistrement",
+            "Masque l'affichage du jeu et coupe toutes les musiques.<br/><br/>Pratique pour filmer.");
     });
 
-    add_tab("Tools", [this](Rml::Element* content) {
+    add_tab("Outils", [this](Rml::Element* content) {
         auto& leftPane = add_child<Pane>(content, Pane::Type::Controlled);
         auto& rightPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
 
         leftPane.add_section("Link");
         add_speedrun_disabled_option(leftPane, rightPane, getSettings().game.enableMoveLinkCombo,
-            "Move Link (L+R+Y)",
-            "Enables the L+R+Y button combo to toggle freely repositioning Link.");
+            "Déplacer Link (L+R+Y)",
+            "Active la combinaison L+R+Y pour déplacer Link librement.");
         add_speedrun_disabled_option(leftPane, rightPane, getSettings().game.enableTeleportCombo,
-            "Teleport (R+D-pad Up/Down)",
-            "R+D-pad Up stores Link's current position.<br/>"
-            "R+D-pad Down teleports Link back to it.");
+            "Téléportation (R+croix haut/bas)",
+            "R+croix haut mémorise la position de Link.<br/>R+croix bas l'y ramène.");
     });
 }
 

@@ -594,13 +594,13 @@ void TouchControlsEditor::save_layout() {
 void TouchControlsEditor::request_reset() {
     auto dismiss = [](Modal& modal) { modal.pop(); };
     push(std::make_unique<Modal>(Modal::Props{
-        .title = "Reset Touch Layout?",
+        .title = "Réinitialiser la disposition tactile ?",
         .bodyText =
-            "Reset controls to their default layout. This will not be saved until you press Save.",
+            "Remet les commandes à leur disposition d'origine. Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
         .actions =
             {
                 ModalAction{
-                    .label = "Reset",
+                    .label = "Réinitialiser",
                     .onPressed =
                         [this, dismiss](Modal& modal) {
                             reset_working_layout();
@@ -609,7 +609,7 @@ void TouchControlsEditor::request_reset() {
                         },
                 },
                 ModalAction{
-                    .label = "Cancel",
+                    .label = "Annuler",
                     .onPressed = dismiss,
                 },
             },

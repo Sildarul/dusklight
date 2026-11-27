@@ -41,19 +41,19 @@ std::span<const GameLanguage> available_languages(const iso::DiscInfo& info) noe
 const char* language_name(GameLanguage language) noexcept {
     switch (language) {
     case GameLanguage::English:
-        return "English";
+        return "Anglais";
     case GameLanguage::German:
-        return "German";
+        return "Allemand";
     case GameLanguage::French:
-        return "French";
+        return "Français";
     case GameLanguage::Spanish:
-        return "Spanish";
+        return "Espagnol";
     case GameLanguage::Italian:
-        return "Italian";
+        return "Italien";
     case GameLanguage::Japanese:
-        return "Japanese";
+        return "Japonais";
     }
-    return "English";
+    return "Anglais";
 }
 
 const char* msg_folder() noexcept {

@@ -58,8 +58,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "hero_of_twilight",
-                "Hero of Twilight",
-                "Deliver the finishing blow to Ganondorf.",
+                "Héros du Crépuscule",
+                "Portez le coup de grâce à Ganondorf.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -74,8 +74,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "three_heart_clear",
-                "Hero Mode",
-                "Defeat Ganondorf with only 3 heart containers.",
+                "Mode Héros",
+                "Battez Ganondorf avec seulement 3 réceptacles de cœur.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -93,8 +93,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "completionist",
-                "Completionist",
-                "Complete the game after collecting all equipment, heart containers, portals, bugs, poes, and hidden skills.",
+                "Perfectionniste",
+                "Finissez le jeu après avoir réuni tout l'équipement, les réceptacles de cœur, les portails, les insectes, les Esprits et les techniques secrètes.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -263,8 +263,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "princess_of_bugs",
-                "The Princess of Bugs",
-                "Deliver all 24 golden bugs to Agitha.",
+                "La Princesse des insectes",
+                "Apportez les 24 insectes dorés à Machaon.",
                 AchievementCategory::Collection,
                 true, 24, 0, false
             },
@@ -276,8 +276,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_poes",
-                "Poe Collector",
-                "Collect all 60 Poe Souls.",
+                "Chasseur d'Esprits",
+                "Réunissez les 60 âmes d'Esprits.",
                 AchievementCategory::Collection,
                 true, 60, 0, false
             },
@@ -289,8 +289,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "hylian_loach",
-                "Legendary Catch",
-                "Obtain the Hylian Loach in your fishing journal.",
+                "Prise légendaire",
+                "Inscrivez la loche hylienne dans votre carnet de pêche.",
                 AchievementCategory::Collection,
                 false, 0, 0, false
             },
@@ -304,8 +304,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_fish",
-                "Gone Fishin'",
-                "Obtain all 6 species of fish in your fishing journal.",
+                "Partie de pêche",
+                "Inscrivez les 6 espèces de poissons dans votre carnet de pêche.",
                 AchievementCategory::Collection,
                 true, 6, 0, false
             },
@@ -323,8 +323,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "a_big_heart",
-                "A Big Heart",
-                "Reach maximum health with all 20 heart containers.",
+                "Un grand cœur",
+                "Atteignez la vie maximale avec les 20 réceptacles de cœur.",
                 AchievementCategory::Collection,
                 true, 20, 0, false
             },
@@ -336,8 +336,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_bottles",
-                "Glassware Guardian",
-                "Obtain all 4 bottles.",
+                "Gardien de la verrerie",
+                "Obtenez les 4 flacons.",
                 AchievementCategory::Collection,
                 true, 4, 0, false
             },
@@ -358,8 +358,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_hidden_skills",
-                "Master of Secrets",
-                "Learn all 7 Hidden Skills.",
+                "Maître des secrets",
+                "Apprenez les 7 techniques secrètes.",
                 AchievementCategory::Collection,
                 true, 7, 0, false
             },
@@ -383,8 +383,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "all_letters",
-                "We Deliver!",
-                "Collect all 16 postman letters.",
+                "On livre !",
+                "Réunissez les 16 lettres du facteur.",
                 AchievementCategory::Collection,
                 true, 16, 0, false
             },
@@ -396,8 +396,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cave_of_ordeals",
-                "Conqueror of Ordeals",
-                "Clear all 50 floors of the Cave of Ordeals.",
+                "Vainqueur des épreuves",
+                "Terminez les 50 niveaux de la Caverne des épreuves.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -411,8 +411,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cave_of_ordeals_heartless",
-                "Indomitable",
-                "Clear all 50 floors of the Cave of Ordeals with only 3 heart containers.",
+                "Indomptable",
+                "Terminez les 50 niveaux de la Caverne des épreuves avec seulement 3 réceptacles de cœur.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -426,8 +426,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_12h",
-                "Been There Done That",
-                "Defeat Ganondorf with a total save file play time under 12 hours.",
+                "Déjà vu, déjà fait",
+                "Battez Ganondorf avec moins de 12 heures de jeu au total sur la sauvegarde.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -446,8 +446,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_8h",
-                "Swift Blade",
-                "Defeat Ganondorf with a total save file play time under 6 hours.",
+                "Lame rapide",
+                "Battez Ganondorf avec moins de 6 heures de jeu au total sur la sauvegarde.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -466,8 +466,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "dark_hammer_one_hit",
-                "Mortal Edge",
-                "Defeat Darkhammer in a single hit.",
+                "Coup mortel",
+                "Battez Darkhammer d'un seul coup.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -481,8 +481,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "no_deaths_clear",
-                "Deathless",
-                "Defeat Ganondorf with 0 deaths on your save file.",
+                "Immortel",
+                "Battez Ganondorf sans aucune mort sur votre sauvegarde.",
                 AchievementCategory::Challenge,
                 false, 0, 0, false
             },
@@ -500,8 +500,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "untouchable",
-                "Untouchable",
-                "Kill 25 enemies in a row without taking damage.",
+                "Intouchable",
+                "Tuez 25 ennemis d'affilée sans subir de dégâts.",
                 AchievementCategory::Challenge,
                 true, 25, 0, false
             },
@@ -519,8 +519,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "bow_100m_hit",
-                "Long Shot",
-                "Hit an enemy from over 100 meters away with the bow.",
+                "Tir lointain",
+                "Touchez un ennemi à plus de 100 mètres avec l'arc.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -534,8 +534,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollstab_triple",
-                "Surgical Skewer",
-                "Kill 3 enemies with a single rollstab.",
+                "Brochette chirurgicale",
+                "Tuez 3 ennemis avec une seule attaque roulée.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -558,8 +558,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "plumm_max",
-                "Thank You Berry Much",
-                "Score 61,454 points in the Plumm minigame.",
+                "Merci beau-coup de fruits",
+                "Marquez 61 454 points au mini-jeu de Plumm.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -573,8 +573,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollgoal_8",
-                "Rollgoal Novice",
-                "Complete the first 8 rollgoal stages.",
+                "Apprenti Rollgoal",
+                "Terminez les 8 premiers niveaux du Rollgoal.",
                 AchievementCategory::Minigame,
                 true, 8, 0, false
             },
@@ -586,8 +586,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "rollgoal_all",
-                "Lost Your Marbles",
-                "Complete all rollgoal stages.",
+                "Perdre la boule",
+                "Terminez tous les niveaux du Rollgoal.",
                 AchievementCategory::Minigame,
                 true, 64, 0, false
             },
@@ -603,8 +603,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_30s",
-                "Ranch Hand",
-                "Herd all 20 goats into the pen in under 30 seconds.",
+                "Garçon de ferme",
+                "Rentrez les 20 chèvres dans l'enclos en moins de 30 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -616,8 +616,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_20s",
-                "Bane of Howard",
-                "Herd all 20 goats into the pen in under 20 seconds.",
+                "Le fléau d'Howard",
+                "Rentrez les 20 chèvres dans l'enclos en moins de 20 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -629,8 +629,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "goat_18s",
-                "King of the Ranch",
-                "Herd all 20 goats into the pen in under 18 seconds.",
+                "Roi du ranch",
+                "Rentrez les 20 chèvres dans l'enclos en moins de 18 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -642,8 +642,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "snowboard_70s",
-                "Downhill Dash",
-                "Finish the snowboarding minigame in under 70 seconds.",
+                "Descente éclair",
+                "Finissez le mini-jeu de snowboard en moins de 70 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -662,8 +662,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "canoe_perfect",
-                "River Raider",
-                "Achieve a perfect score in the canoe minigame.",
+                "Pilleur de rivière",
+                "Faites un score parfait au mini-jeu du canoë.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -685,8 +685,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "star_2_under_40s",
-                "Rising Star",
-                "Complete the STAR Prize 2 minigame in under 40 seconds.",
+                "Étoile montante",
+                "Terminez le mini-jeu STAR 2 en moins de 40 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -700,8 +700,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "star_2_under_30s",
-                "Shooting Star",
-                "Complete the STAR Prize 2 minigame in under 30 seconds.",
+                "Étoile filante",
+                "Terminez le mini-jeu STAR 2 en moins de 30 secondes.",
                 AchievementCategory::Minigame,
                 false, 0, 0, false
             },
@@ -716,8 +716,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "friendly_fire",
-                "Friendly Fire",
-                "Get hit by your own cannonball.",
+                "Tir ami",
+                "Faites-vous toucher par votre propre boulet de canon.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -731,8 +731,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "long_jump_attack",
-                "Long Jump Attack",
-                "Travel more than 15 meters in a single jump attack before landing.",
+                "Saut en longueur",
+                "Parcourez plus de 15 mètres avec une seule attaque sautée avant de toucher le sol.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -774,8 +774,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "email_me",
-                "Email Me",
-                "Read a letter during the Dark Beast Ganon fight.",
+                "Vous avez du courrier",
+                "Lisez une lettre pendant le combat contre Ganon bête des ténèbres.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -790,8 +790,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "heavy_hitter",
-                "Heavy Hitter",
-                "Wear the Iron Boots during the end credits.",
+                "Poids lourd",
+                "Portez les bottes de plomb pendant le générique de fin.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -809,8 +809,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "fishing_rod_ganondorf",
-                "Here Fishy Fishy",
-                "Confuse Ganondorf with the fishing rod.",
+                "Petit poisson, petit poisson",
+                "Embrouillez Ganondorf avec la canne à pêche.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -824,8 +824,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "steal_from_trill",
-                "Petty Theft",
-                "Steal from Trill.",
+                "Larcin",
+                "Volez Trill.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -839,8 +839,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "cucco_control",
-                "Cucco Whisperer",
-                "Take control of a cucco.",
+                "Charmeur de cocottes",
+                "Prenez le contrôle d'une cocotte.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -854,8 +854,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "ganondorf_3hit",
-                "Autospin Annihilation",
-                "Finish off Ganondorf in the final duel after only 3 attacks.",
+                "Anéantissement tournoyant",
+                "Achevez Ganondorf au duel final après seulement 3 attaques.",
                 AchievementCategory::Misc,
                 false, 0, 0, false
             },
@@ -915,8 +915,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "back_in_time",
-                "Back in Time",
-                "Perform the Back in Time glitch to play on the title screen.",
+                "Retour dans le passé",
+                "Réalisez le bug Back in Time pour jouer sur l'écran titre.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -935,8 +935,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_master_sword",
-                "Early Master Sword",
-                "Obtain the Master Sword before completing Midna's Desperate Hour.",
+                "Épée de légende précoce",
+                "Obtenez l'Épée de légende avant la fin de l'heure critique de Midona.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -950,8 +950,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "earliest_master_sword",
-                "Earliest Master Sword",
-                "Obtain the Master Sword before meeting Midna.",
+                "Épée de légende ultra-précoce",
+                "Obtenez l'Épée de légende avant de rencontrer Midona.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -965,8 +965,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "speedrun_4h",
-                "Hero of Time",
-                "Defeat Ganondorf with a total save file play time under 4 hours.",
+                "Héros du Temps",
+                "Battez Ganondorf avec moins de 4 heures de jeu au total sur la sauvegarde.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -985,8 +985,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "no_fish_suit",
-                "No Fish Suit No Problem",
-                "Defeat Morpheel without equipping Zora Armor.",
+                "Pas de tenue de poisson, pas de souci",
+                "Battez Morpheel sans équiper la Tunique Zora.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1021,8 +1021,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "null_item",
-                "Null Item",
-                "Obtain the mysterious black rupee in the item wheel.",
+                "Objet nul",
+                "Obtenez le mystérieux rubis noir dans la roue des objets.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1042,8 +1042,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "stallord_skip",
-                "Stallord Skip",
-                "Leave Stallord's arena through the exit without defeating Stallord.",
+                "Évasion de Stallord",
+                "Quittez l'arène de Stallord par la sortie sans le battre.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1071,8 +1071,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "lakebed_before_lanayru",
-                "White Midna Glitch",
-                "Clear the Lakebed Temple before clearing Lanayru's Twilight.",
+                "Bug de Midona blanche",
+                "Terminez le Temple du Lac avant d'avoir dissipé le crépuscule de Lanelle.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1087,8 +1087,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_hidden_village",
-                "Quick Detour",
-                "Rescue the Hidden Village before clearing Goron Mines.",
+                "Petit détour",
+                "Libérez le Village caché avant de terminer la Mine des Gorons.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1103,8 +1103,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "forest_temple_no_boomerang",
-                "Must Have Been The Wind",
-                "Complete the Forest Temple without obtaining the Gale Boomerang.",
+                "Ce doit être le vent",
+                "Terminez le Temple sylvestre sans obtenir le Boomerang.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1127,8 +1127,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_city",
-                "Early City",
-                "Obtain the Double Clawshots without obtaining the Dominion Rod.",
+                "Ville en avance",
+                "Obtenez le double grappin sans obtenir le Bâton Anima.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1156,8 +1156,8 @@ std::vector<AchievementSystem::Entry> AchievementSystem::makeEntries() {
         {
             {
                 "early_kakariko",
-                "Gorge Skip",
-                "Collect the Kakariko warp portal without warping the gorge bridge.",
+                "Pont zappé",
+                "Activez le portail de Cocorico sans téléporter le pont du canyon.",
                 AchievementCategory::Glitched,
                 false, 0, 0, false
             },
@@ -1291,7 +1291,7 @@ void AchievementSystem::processEntry(Entry& e) {
         if (getSettings().game.enableAchievementToasts) {
             ui::push_toast({
                 .type = "achievement",
-                .title = "Achievement Unlocked!",
+                .title = "Succès débloqué !",
                 .content = e.achievement.name,
                 .duration = std::chrono::seconds(5),
             });

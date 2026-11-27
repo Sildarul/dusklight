@@ -43,25 +43,25 @@ std::string state_label(const mods::queue::Item& item) {
     using enum mods::queue::State;
     switch (item.state) {
     case Queued:
-        return "Queued";
+        return "En file d'attente";
     case Downloading:
-        return "Downloading";
+        return "Téléchargement";
     case Paused:
-        return "Paused";
+        return "En pause";
     case Retrying:
-        return fmt::format("Retrying in {}s", item.retrySeconds);
+        return fmt::format("Nouvel essai dans {} s", item.retrySeconds);
     case Verifying:
-        return "Verifying";
+        return "Vérification";
     case Handoff:
-        return "Installing";
+        return "Installation";
     case Installed:
-        return "Installed";
+        return "Installé";
     case InstallFailed:
-        return "Failed";
+        return "Échec";
     case Failed:
-        return "Failed";
+        return "Échec";
     case Canceled:
-        return "Canceled";
+        return "Annulé";
     }
     return {};
 }

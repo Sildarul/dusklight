@@ -71,35 +71,34 @@ MenuBar::MenuBar()
 }
 
 void MenuBar::build_tabs() {
-    mTabBar->add_tab("Settings", [this] { push(std::make_unique<SettingsWindow>()); });
+    mTabBar->add_tab("Options", [this] { push(std::make_unique<SettingsWindow>()); });
 
     if (getSettings().backend.enableAdvancedSettings) {
-        mTabBar->add_tab("Warp", [this] { push(std::make_unique<WarpWindow>()); });
-        mTabBar->add_tab("Editor", [this] { push(std::make_unique<EditorWindow>()); });
+        mTabBar->add_tab("Téléporter", [this] { push(std::make_unique<WarpWindow>()); });
+        mTabBar->add_tab("Éditeur", [this] { push(std::make_unique<EditorWindow>()); });
     }
 
     // Only allow us to access achievements if we are playing on a game mode that uses them
     if (gamemode::getGameModeManager().isCurrentGameMode(gamemode::kVanillaGameModeId) ||
         gamemode::getGameModeManager().isCurrentGameMode(speedrun::kSpeedrunGameModeId))
     {
-        mTabBar->add_tab("Achievements", [this] { push(std::make_unique<AchievementsWindow>()); });
+        mTabBar->add_tab("Succès", [this] { push(std::make_unique<AchievementsWindow>()); });
     }
     mModsButton = &mTabBar->add_tab("Mods", [this] { push(std::make_unique<ModsWindow>()); });
     for (auto& tab : mods::svc::ui_mod_menu_tabs()) {
         mTabBar->add_tab(tab.label, std::move(tab.onSelected));
     }
 
-    mTabBar->add_tab("Reset", [this] {
+    mTabBar->add_tab("Réinitialiser", [this] {
         mTabBar->set_active_tab(-1);
         const auto dismiss = [](Modal& modal) { modal.pop(); };
         push(std::make_unique<Modal>(Modal::Props{
-            .title = "Reset Game",
-            .bodyRml = "Unsaved progress will be lost.<br/>"
-                       "<modal-tip>Tip: You can also reset by holding Start+X+B</modal-tip>",
+            .title = "Réinitialiser le jeu",
+            .bodyRml = "La progression non sauvegardée sera perdue.<br/><modal-tip>Astuce : vous pouvez aussi réinitialiser en maintenant Start+X+B</modal-tip>",
             .actions =
                 {
                     ModalAction{
-                        .label = "Cancel",
+                        .label = "Annuler",
                         .onPressed =
                             [this, dismiss](Modal& modal) {
                                 mDoAud_seStartMenu(kSoundWindowClose);
@@ -107,7 +106,7 @@ void MenuBar::build_tabs() {
                             },
                     },
                     ModalAction{
-                        .label = "Reset",
+                        .label = "Réinitialiser",
                         .onPressed =
                             [this, dismiss](Modal& modal) {
                                 mDoAud_seStartMenu(kSoundClick);
@@ -130,16 +129,16 @@ void MenuBar::build_tabs() {
             .icon = "question-mark",
         }));
     });
-    mTabBar->add_tab("Quit", [this] {
+    mTabBar->add_tab("Quitter", [this] {
         mTabBar->set_active_tab(-1);
         const auto dismiss = [](Modal& modal) { modal.pop(); };
         push(std::make_unique<Modal>(Modal::Props{
-            .title = "Quit Dusklight",
-            .bodyText = "Unsaved progress will be lost.",
+            .title = "Quitter Dusklight",
+            .bodyText = "La progression non sauvegardée sera perdue.",
             .actions =
                 {
                     ModalAction{
-                        .label = "Cancel",
+                        .label = "Annuler",
                         .onPressed =
                             [dismiss](Modal& modal) {
                                 mDoAud_seStartMenu(kSoundWindowClose);
@@ -147,7 +146,7 @@ void MenuBar::build_tabs() {
                             },
                     },
                     ModalAction{
-                        .label = "Quit",
+                        .label = "Quitter",
                         .onPressed =
                             [dismiss](Modal& modal) {
                                 mDoAud_seStartMenu(kSoundClick);
@@ -162,7 +161,7 @@ void MenuBar::build_tabs() {
     });
 
     if (speedrun::isActive()) {
-        mTabBar->add_tab("Reset Run", [this] {
+        mTabBar->add_tab("Réinitialiser la course", [this] {
             mTabBar->set_active_tab(-1);
             mDoAud_seStartMenu(kSoundClick);
             speedrun::g_speedrunInfo.reset();

@@ -63,14 +63,14 @@ PresetWindow::PresetWindow() : WindowSmall("modal") {
     auto* header = append(mDialog, "modal-header");
 
     auto* title = append(header, "modal-title");
-    append_text(title, "Welcome to Dusklight");
+    append_text(title, "Bienvenue dans Dusklight");
 
     auto* headIcon = append(header, "icon");
     headIcon->SetClass("celebration", true);
 
     auto* intro = append(mDialog, "modal-body");
     append_text(intro,
-        "Choose a preset to get started. You can change any setting later from the Settings menu.");
+        "Choisissez un préréglage pour commencer. Vous pourrez changer n'importe quel réglage plus tard dans le menu Options.");
 
     auto* grid = append(mDialog, "preset-grid");
 
@@ -82,15 +82,13 @@ PresetWindow::PresetWindow() : WindowSmall("modal") {
 
     static constexpr PresetInfo kPresets[] = {
         {
-            "Classic",
-            "Enhancements disabled to match the GameCube version. "
-            "Good for speedrunning or simple nostalgia!",
+            "Classique",
+            "Améliorations coupées pour coller à la version GameCube. Idéal pour le speedrun ou la nostalgie pure !",
             applyPresetClassic,
         },
         {
             "Dusklight",
-            "Graphics & quality of life tweaks, including some from the Wii U version. "
-            "Our recommended way to play!",
+            "Graphismes et confort de jeu améliorés, dont certains de la version Wii U. Notre façon conseillée de jouer !",
             applyPresetDusk,
         },
     };

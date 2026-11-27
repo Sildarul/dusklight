@@ -52,9 +52,9 @@ Rml::String format_internal_resolution(int value) {
 Rml::String format_resampler(int value) {
     switch (static_cast<Resampler>(value)) {
     case Resampler::Bilinear:
-        return "Bilinear";
+        return "Bilinéaire";
     case Resampler::Area:
-        return "Area";
+        return "Moyenne";
     default:
         return "";
     }
@@ -63,9 +63,9 @@ Rml::String format_resampler(int value) {
 Rml::String format_post_process_mode(int value) {
     switch (static_cast<BloomMode>(value)) {
     case BloomMode::Off:
-        return "Off";
+        return "Désactivé";
     case BloomMode::Classic:
-        return "Classic";
+        return "Classique";
     case BloomMode::Dusk:
         return "Dusklight";
     default:
@@ -77,7 +77,7 @@ Rml::String format_times(int value) { return fmt::format("{}×", value); }
 
 Rml::String format_percent(int value) { return fmt::format("{}%", value); }
 
-Rml::String format_bool(int value) { return value ? "On" : "Off"; }
+Rml::String format_bool(int value) { return value ? "Activé" : "Désactivé"; }
 
 template <typename T>
 int read_cvar(const ConfigVar<T>& var) {
@@ -261,11 +261,11 @@ GraphicsTuner::GraphicsTuner(GraphicsTunerProps props)
     }
 
     if (auto* footer = mDocument->GetElementById("footer")) {
-        auto& returnButton = add_component<Button>(footer, "\xE2\x86\x90 Return", "footer-button")
+        auto& returnButton = add_component<Button>(footer, "\xE2\x86\x90 Retour", "footer-button")
                                  .on_pressed([this] { pop(); });
         returnButton.root()->SetClass("return", true);
         auto& resetButton =
-            add_component<Button>(footer, "Reset to default", "footer-button").on_pressed([this] {
+            add_component<Button>(footer, "Rétablir par défaut", "footer-button").on_pressed([this] {
                 mDoAud_seStartMenu(kSoundItemChange);
                 reset_default();
             });

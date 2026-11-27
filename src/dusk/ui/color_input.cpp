@@ -337,13 +337,13 @@ bool ColorInput::disabled() const {
 Rml::String ColorInput::format_value() {
     const Rml::String value = mProps.getValue ? mProps.getValue() : "";
     if (value == "rainbow") {
-        return "Rainbow";
+        return "Arc-en-ciel";
     }
     const auto color = parse_color(value, mProps.alpha);
     if (color.has_value()) {
         return format_color(*color, mHexFormat, mProps.alpha);
     }
-    return value.empty() ? "Default" : value;
+    return value.empty() ? "Par défaut" : value;
 }
 
 bool ColorInput::handle_nav_command(NavCommand cmd) {
@@ -454,7 +454,7 @@ void ColorInput::build_picker() {
         refresh_picker();
     });
 
-    footerNavigation.add_item<Button>("Default").on_pressed([this] { commit_value(""); });
+    footerNavigation.add_item<Button>("Par défaut").on_pressed([this] { commit_value(""); });
 
     auto& valueButton = footerNavigation.add_item<Button>("", "color-value");
     mPickerValue = valueButton.root();
@@ -463,8 +463,8 @@ void ColorInput::build_picker() {
         SDL_SetClipboardText(format_color(current_color(), mHexFormat, mProps.alpha).c_str());
         push_toast({
             .type = "info",
-            .title = "Color",
-            .content = "Copied to clipboard",
+            .title = "Couleur",
+            .content = "Copié dans le presse-papiers",
             .duration = std::chrono::seconds{2},
         });
     });
@@ -501,7 +501,7 @@ void ColorInput::build_picker() {
 }
 
 void ColorInput::add_presets(NavGroup& navigation) {
-    append_text(append(navigation.root(), "color-heading"), "Presets");
+    append_text(append(navigation.root(), "color-heading"), "Préréglages");
     auto* gridElement = append(navigation.root(), "color-presets");
     auto& grid = navigation.add_existing_item<NavGroup>(
         gridElement, NavGroup::Props{
@@ -529,7 +529,7 @@ void ColorInput::add_history(NavGroup& navigation) {
     if (compatibleHistory.empty()) {
         return;
     }
-    append_text(append(navigation.root(), "color-heading"), "Recent");
+    append_text(append(navigation.root(), "color-heading"), "Récents");
     auto* gridElement = append(navigation.root(), "color-history");
     auto& grid = navigation.add_existing_item<NavGroup>(
         gridElement, NavGroup::Props{
@@ -549,7 +549,7 @@ void ColorInput::add_swatch_button(NavGroup& navigation, const Rml::String& valu
     ui::clear_children(button.root());
     auto* chip = append(button.root(), "color-swatch");
     apply_swatch(chip, value, mProps.alpha);
-    Rml::String title = value == "rainbow" ? "Rainbow" : value;
+    Rml::String title = value == "rainbow" ? "Arc-en-ciel" : value;
     if (const auto color = parse_color(value, mProps.alpha)) {
         title = format_color(*color, true, mProps.alpha);
     }

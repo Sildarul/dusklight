@@ -22,24 +22,24 @@ public:
     explicit UpdateHeader(Rml::Element* parent)
         : NavGroup{append(parent, "updates-header"), {.layout = Layout::Horizontal}} {
         auto* heading = append(mRoot, "updates-heading");
-        append_text(append(heading, "h2"), "Updates");
+        append_text(append(heading, "h2"), "Mises à jour");
         mStatus = append(mRoot, "p");
         auto* actions = append(mRoot, "updates-actions");
-        auto& all = add_existing_item<Button>(actions, "Update all");
+        auto& all = add_existing_item<Button>(actions, "Tout mettre à jour");
         all.root()->SetClass("update-all", true);
         all.root()->SetAttribute("focus-key", "updates-all");
         all.on_pressed([] {
             const auto result = mods::updates::enqueue_all();
             if (result.skipped) {
                 push_toast({.type = "warning",
-                    .title = "Some updates could not be queued",
+                    .title = "Certaines mises à jour n'ont pas pu être mises en file",
                     .content =
-                        fmt::format("{} skipped. {}", result.skipped, escape(result.error))});
+                        fmt::format("{} ignorée(s). {}", result.skipped, escape(result.error))});
             }
         });
         mAll = &all;
         auto& check = add_existing_item<IconButton>(
-            heading, IconButton::Props{.icon = "refresh", .label = "Check for updates"});
+            heading, IconButton::Props{.icon = "refresh", .label = "Chercher des mises à jour"});
         check.root()->SetAttribute("focus-key", "updates-check");
         check.on_pressed([] { mods::updates::request_check(); });
         mCheck = &check;
@@ -49,9 +49,9 @@ public:
     void update() override {
         const auto count = mods::updates::actionable_count();
         set_text_content(mStatus, mods::updates::status_text());
-        const auto label = count ? fmt::format("Update all ({}) · {}", count,
+        const auto label = count ? fmt::format("Tout mettre à jour ({}) · {}", count,
                                        format_bytes(mods::updates::download_size())) :
-                                   "Update all";
+                                   "Tout mettre à jour";
         if (mAllLabel != label) {
             ui::clear_children(mAll->root());
             auto* icon = append(mAll->root(), "icon");
@@ -82,7 +82,7 @@ public:
         mRow = &row;
         auto* actions = row.actions_root();
         auto& action = add_existing_item<IconButton>(
-            actions, IconButton::Props{.icon = "file_download", .label = "Update"});
+            actions, IconButton::Props{.icon = "file_download", .label = "Mettre à jour"});
         action.root()->SetClass("compact", true);
         action.root()->SetAttribute("focus-key", "mod-action-" + mId);
         action.on_pressed([this] { enqueue_mod_update(mId); });
@@ -92,7 +92,7 @@ public:
             const bool isExpanded = expanded.contains(mId);
             auto& changelog = add_existing_item<IconButton>(
                 actions, IconButton::Props{.icon = "description",
-                             .label = isExpanded ? "Hide changelog" : "Show changelog"});
+                             .label = isExpanded ? "Masquer les notes de version" : "Afficher les notes de version"});
             changelog.root()->SetClass("compact", true);
             changelog.root()->SetAttribute("focus-key", "changelog-" + mId);
             mChangelog = append(mRoot, "update-changelog");
@@ -106,7 +106,7 @@ public:
                     expanded.erase(mId);
                 }
                 mChangelog->SetProperty("display", isExpanded ? "block" : "none");
-                changelog.set_label(isExpanded ? "Hide changelog" : "Show changelog");
+                changelog.set_label(isExpanded ? "Masquer les notes de version" : "Afficher les notes de version");
                 changelog.set_selected(isExpanded);
             });
             changelog.set_selected(isExpanded);
@@ -129,12 +129,12 @@ public:
             if (entry->result.target->version != entry->result.latestVersion &&
                 !entry->result.blockers.empty())
             {
-                detail += fmt::format(" · Latest {}: {}", entry->result.latestVersion,
+                detail += fmt::format(" · Dernière {} : {}", entry->result.latestVersion,
                     entry->result.blockers.front());
             }
         }
         if (entry->result.yankedInstalled) {
-            detail += " · The installed release was withdrawn.";
+            detail += " · La version installée a été retirée.";
         }
         const auto& version =
             entry->result.target ? entry->result.target->version : entry->result.latestVersion;
@@ -143,7 +143,7 @@ public:
         mRow->set_icon(local->metadata.iconPath.empty() ?
                            "" :
                            mod_image_source(*local, local->metadata.iconPath));
-        mAction->set_label(entry->actionable ? "Update" : "Unavailable");
+        mAction->set_label(entry->actionable ? "Mettre à jour" : "Indisponible");
         mAction->set_disabled(!entry->actionable);
         Component::update();
     }
@@ -161,7 +161,7 @@ void enqueue_mod_update(std::string_view id) {
     const auto result = mods::updates::enqueue_update(id);
     if (!result.error.empty()) {
         push_toast({.type = "warning",
-            .title = "Could not queue update",
+            .title = "Impossible de mettre la mise à jour en file",
             .content = escape(result.error)});
     }
 }
@@ -188,7 +188,7 @@ void set_mod_update_badge(Component& component, std::string_view label) {
     badge->SetProperty("display", count ? "inline-block" : "none");
     set_text_content(badge, fmt::format("{}", count));
     const auto description =
-        count ? fmt::format("{} · {} mod updates available", label, count) : std::string{label};
+        count ? fmt::format("{} · {} mises à jour de mods disponibles", label, count) : std::string{label};
     component.root()->SetAttribute("aria-label", description);
     component.root()->SetAttribute("title", description);
 }
@@ -215,7 +215,7 @@ void build_mod_updates(Pane& pane, std::unordered_set<std::string>& expanded) {
                 continue;
             }
             if (blocked && !heading) {
-                pane.add_section("Unavailable updates");
+                pane.add_section("Mises à jour indisponibles");
                 heading = true;
             }
             pane.add_child<UpdateCard>(entry.result.id, expanded);
@@ -224,7 +224,7 @@ void build_mod_updates(Pane& pane, std::unordered_set<std::string>& expanded) {
     for (const auto& mod : mods::ModLoader::instance().mods()) {
         if (!borealis::update::parse_version(mod.metadata.version)) {
             pane.add_text(fmt::format(
-                "{}: version '{}' cannot be compared.", mod.metadata.name, mod.metadata.version));
+                "{} : la version « {} » ne peut pas être comparée.", mod.metadata.name, mod.metadata.version));
         }
     }
 }

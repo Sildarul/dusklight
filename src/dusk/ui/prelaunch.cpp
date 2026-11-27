@@ -85,8 +85,8 @@ const Rml::String kDocumentSource = R"RML(
 )RML";
 
 const std::vector<borealis::file_select::Filter> kDiscFileFilters{
-    {"Game Disc Images", "iso;gcm;ciso;gcz;nfs;rvz;wbfs;wia;tgc"},
-    {"All Files", "*"},
+    {"Images disque du jeu", "iso;gcm;ciso;gcz;nfs;rvz;wbfs;wia;tgc"},
+    {"Tous les fichiers", "*"},
 };
 
 struct DiscVerificationResult {
@@ -243,23 +243,21 @@ void open_update_release() {
 std::string get_error_msg(iso::ValidationError error) {
     switch (error) {
     default:
-        return "The selected disc image could not be validated.";
+        return "L'image disque choisie n'a pas pu être validée.";
     case iso::ValidationError::IOError:
-        return "Unable to read the selected file.";
+        return "Impossible de lire le fichier choisi.";
     case iso::ValidationError::InvalidImage:
-        return "The selected file is not a valid disc image.";
+        return "Le fichier choisi n'est pas une image disque valide.";
     case iso::ValidationError::WrongGame:
-        return "The selected game is not supported by Dusklight.";
+        return "Le jeu choisi n'est pas pris en charge par Dusklight.";
     case iso::ValidationError::WrongVersion:
-        return "Dusklight does not currently support the Wii's Korean version.";
+        return "Dusklight ne prend pas encore en charge la version coréenne Wii.";
     case iso::ValidationError::Canceled:
-        return "Disc verification was canceled. Dusklight cannot guarantee the selected disc "
-               "image is compatible.";
+        return "Vérification du disque annulée. Dusklight ne peut pas garantir que l'image disque choisie est compatible.";
     case iso::ValidationError::HashMismatch:
-        return "The selected disc image did not pass hash verification. It may be corrupt or "
-               "modified.";
+        return "L'image disque choisie n'a pas passé le contrôle d'empreinte. Elle est peut-être abîmée ou modifiée.";
     case iso::ValidationError::Success:
-        return "The selected disc image is valid.";
+        return "L'image disque choisie est valide.";
     }
 }
 
@@ -344,7 +342,7 @@ public:
         auto* header = append(mDialog, "modal-header");
 
         auto* title = append(header, "modal-title");
-        append_text(title, "Verifying disc image");
+        append_text(title, "Vérification de l'image disque");
 
         auto* icon = append(header, "icon");
         icon->SetClass("verifying", true);
@@ -362,7 +360,7 @@ public:
         mDetail = append(content, "small");
 
         auto* actions = append(mDialog, "modal-actions");
-        mCancelButton = std::make_unique<Button>(actions, "Cancel");
+        mCancelButton = std::make_unique<Button>(actions, "Annuler");
         mCancelButton->root()->SetClass("modal-btn", true);
         mCancelButton->on_pressed([this] { request_cancel(); });
 
@@ -411,7 +409,7 @@ private:
         mCancelRequested = true;
         sDiscVerificationTask->status.cancelRequested.store(true, std::memory_order_relaxed);
         if (mCancelButton != nullptr) {
-            mCancelButton->set_text("Cancelling...");
+            mCancelButton->set_text("Annulation...");
             mCancelButton->set_disabled(true);
         }
     }
@@ -443,7 +441,7 @@ private:
                 mProgress->SetAttribute("value", 0.f);
             }
             if (mDetail != nullptr) {
-                set_text_content(mDetail, "Opening disc image...");
+                set_text_content(mDetail, "Ouverture de l'image disque...");
             }
             return;
         }
@@ -501,11 +499,11 @@ std::vector<const gamemode::GameMode*> carousel_game_modes() {
 
 std::string game_mode_button_text() {
     if (prelaunch_state().activeDiscPath.empty()) {
-        return "Select Disc Image";
+        return "Choisir l'image disque";
     }
     const auto* currentGameMode = gamemode::getGameModeManager().getCurrentGameMode();
     if (currentGameMode == nullptr || currentGameMode->getId() == gamemode::kVanillaGameModeId) {
-        return "Play";
+        return "Jouer";
     }
     return currentGameMode->getFullName();
 }
@@ -692,7 +690,7 @@ void try_push_verification_modal(Document& host) {
 
     if (!state.pendingDiscPath.empty()) {
         const Rml::String bodyRml =
-            escape(state.errorString) + "<br/><br/>You may proceed at your own risk.";
+            escape(state.errorString) + "<br/><br/>Vous pouvez continuer à vos risques et périls.";
         auto acceptHashMismatch = [](Modal& modal) {
             auto& st = prelaunch_state();
             std::string path = std::move(st.pendingDiscPath);
@@ -707,16 +705,16 @@ void try_push_verification_modal(Document& host) {
             modal.pop();
         };
         host.push(std::make_unique<Modal>(Modal::Props{
-            .title = "Disc verification warning",
+            .title = "Avertissement sur le disque",
             .bodyRml = bodyRml,
             .actions =
                 {
                     ModalAction{
-                        .label = "Cancel",
+                        .label = "Annuler",
                         .onPressed = dismiss,
                     },
                     ModalAction{
-                        .label = "Continue anyway",
+                        .label = "Continuer quand même",
                         .onPressed = acceptHashMismatch,
                     },
                 },
@@ -728,7 +726,7 @@ void try_push_verification_modal(Document& host) {
     }
 
     host.push(std::make_unique<Modal>(Modal::Props{
-        .title = "Disc verification error",
+        .title = "Erreur de disque",
         .bodyText = state.errorString,
         .actions =
             {
@@ -751,14 +749,14 @@ void try_push_language_unavailable_modal(Document& host) {
     state.pendingLanguageUnavailableNotice = false;
 
     const Rml::String bodyRml = fmt::format(
-        "<b>{}</b> is not available on this disc. Language has been reset to <b>{}</b>.",
+        "<b>{}</b> n'est pas disponible sur ce disque. La langue a été remise sur <b>{}</b>.",
         language::language_name(state.unavailableLanguage),
         language::language_name(getSettings().game.language.getValue()));
 
     auto dismiss = [](Modal& modal) { modal.pop(); };
 
     host.push(std::make_unique<Modal>(Modal::Props{
-        .title = "Language unavailable",
+        .title = "Langue indisponible",
         .bodyRml = bodyRml,
         .actions =
             {
@@ -940,7 +938,7 @@ void Prelaunch::build_menu_buttons() {
         apply_intro_animation(playButton->root(), "delay-1");
         mMenuButtons.push_back(std::move(playButton));
 
-        mMenuButtons.push_back(std::make_unique<Button>(menuList, "Settings"));
+        mMenuButtons.push_back(std::make_unique<Button>(menuList, "Options"));
         mMenuButtons.back()->on_pressed([this] {
             mRestartSuppressed = false;
             push(std::make_unique<SettingsWindow>(true));
@@ -956,7 +954,7 @@ void Prelaunch::build_menu_buttons() {
         });
         apply_intro_animation(mMenuButtons.back()->root(), "delay-3");
 
-        mMenuButtons.push_back(std::make_unique<Button>(menuList, "Quit"));
+        mMenuButtons.push_back(std::make_unique<Button>(menuList, "Quitter"));
         mMenuButtons.back()->on_pressed([] { IsRunning = false; });
         apply_intro_animation(mMenuButtons.back()->root(), "delay-4");
     }
@@ -975,11 +973,11 @@ void Prelaunch::show() {
         std::vector<ModalAction> actions;
         if constexpr (SupportsProcessRestart) {
             actions.push_back(ModalAction{
-                .label = "Restart later",
+                .label = "Redémarrer plus tard",
                 .onPressed = dismiss,
             });
             actions.push_back(ModalAction{
-                .label = "Restart now",
+                .label = "Redémarrer maintenant",
                 .onPressed = [](Modal&) { RequestRestart(); },
             });
         } else {
@@ -989,13 +987,11 @@ void Prelaunch::show() {
             });
         }
         push(std::make_unique<Modal>(Modal::Props{
-            .title = "Apply Options",
+            .title = "Appliquer les options",
             .bodyRml =
                 SupportsProcessRestart ?
-                    "A restart is required to apply selected options.<br/><br/>Restart now to "
-                    "apply them immediately?" :
-                    "A restart is required to apply selected options.<br/><br/>Close and reopen "
-                    "Dusklight to apply them.",
+                    "Un redémarrage est nécessaire pour appliquer les options choisies.<br/><br/>Redémarrer maintenant pour les appliquer tout de suite ?" :
+                    "Un redémarrage est nécessaire pour appliquer les options choisies.<br/><br/>Fermez et rouvrez Dusklight pour les appliquer.",
             .actions = std::move(actions),
             .onDismiss = dismiss,
         }));
@@ -1054,22 +1050,22 @@ void Prelaunch::update() {
     if (mDiscStatus != nullptr && discStatusLabel != nullptr) {
         if (!activeDiscLoaded) {
             mDiscStatus->RemoveAttribute("status");
-            set_text_content(discStatusLabel, "No disc image found.");
+            set_text_content(discStatusLabel, "Aucune image disque trouvée.");
         } else if (discRestartPending) {
             mDiscStatus->SetAttribute("status", "pending");
-            set_text_content(discStatusLabel, "Pending restart.");
+            set_text_content(discStatusLabel, "En attente de redémarrage.");
         } else if (state.configuredDiscValidation == iso::ValidationError::Success) {
             mDiscStatus->SetAttribute("status", "good");
-            set_text_content(discStatusLabel, "Disc ready.");
+            set_text_content(discStatusLabel, "Disque prêt.");
         } else if (state.configuredDiscValidation == iso::ValidationError::HashMismatch) {
             mDiscStatus->SetAttribute("status", "mismatch");
-            set_text_content(discStatusLabel, "Disc hash mismatch.");
+            set_text_content(discStatusLabel, "Empreinte du disque différente.");
         } else if (canLaunchConfiguredDisc) {
             mDiscStatus->SetAttribute("status", "unknown");
-            set_text_content(discStatusLabel, "Disc not verified.");
+            set_text_content(discStatusLabel, "Disque non vérifié.");
         } else {
             mDiscStatus->SetAttribute("status", "bad");
-            set_text_content(discStatusLabel, "Disc unavailable.");
+            set_text_content(discStatusLabel, "Disque indisponible.");
         }
     }
     if (mDiscDetail != nullptr) {
@@ -1079,7 +1075,7 @@ void Prelaunch::update() {
 
             switch (state.activeDiscInfo.platform) {
             case iso::Platform::Unknown:
-                innerRML += "Unknown";
+                innerRML += "Inconnu";
                 break;
             case iso::Platform::GameCube:
                 innerRML += "GameCube";
@@ -1093,7 +1089,7 @@ void Prelaunch::update() {
 
             switch (state.activeDiscInfo.region) {
             case iso::Region::Japan:
-                innerRML += "JPN";
+                innerRML += "JAP";
                 break;
             case iso::Region::Europe:
                 innerRML += "EUR";
@@ -1101,14 +1097,14 @@ void Prelaunch::update() {
             case iso::Region::NorthAmerica:
                 innerRML += "USA";
                 if (state.activeDiscInfo.platform == iso::Platform::Wii) {
-                    innerRML += fmt::format(" Rev. {}", state.activeDiscInfo.revision);
+                    innerRML += fmt::format(" Rév. {}", state.activeDiscInfo.revision);
                 }
                 break;
             case iso::Region::Korea:
-                innerRML += "KOR";
+                innerRML += "COR";
                 break;
             default:
-                innerRML += "Unknown";
+                innerRML += "Inconnu";
                 break;
             }
             set_text_content(mDiscDetail, innerRML);
@@ -1133,7 +1129,7 @@ void Prelaunch::update() {
 
         if (sUpdateCheck) {
             mUpdateStatus->SetAttribute("state", "checking");
-            set_text_content(mUpdateMessage, "Checking for updates...");
+            set_text_content(mUpdateMessage, "Recherche de mises à jour...");
         } else if (!sUpdateCheckResult.has_value() ||
                    sUpdateCheckResult->status == borealis::update::Status::UpToDate)
         {
@@ -1141,14 +1137,14 @@ void Prelaunch::update() {
             set_text_content(mUpdateMessage, "");
         } else if (sUpdateCheckResult->status == borealis::update::Status::UpdateAvailable) {
             mUpdateStatus->SetAttribute("state", "available");
-            set_text_content(mUpdateMessage, "Update available!");
+            set_text_content(mUpdateMessage, "Mise à jour disponible !");
             if (mUpdateDownloadLabel != nullptr) {
                 set_text_content(mUpdateDownloadLabel,
-                    fmt::format("Download {}", update_release_label(sUpdateCheckResult->latest)));
+                    fmt::format("Télécharger {}", update_release_label(sUpdateCheckResult->latest)));
             }
         } else {
             mUpdateStatus->SetAttribute("state", "failed");
-            set_text_content(mUpdateMessage, "Failed to check for updates");
+            set_text_content(mUpdateMessage, "Échec de la recherche de mises à jour");
         }
     }
 

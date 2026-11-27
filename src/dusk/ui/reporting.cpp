@@ -14,22 +14,21 @@ CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
     auto* header = append(mDialog, "modal-header");
 
     auto* title = append(header, "modal-title");
-    append_text(title, "Send Crash Reports");
+    append_text(title, "Envoyer les rapports de plantage");
 
     auto* headIcon = append(header, "icon");
     headIcon->SetClass("question-mark", true);
 
     auto* intro = append(mDialog, "modal-body");
     append_text(intro,
-        "Dusklight can automatically send crash reports to the developers. Crash reports contain "
-        "the following:");
+        "Dusklight peut envoyer tout seul des rapports de plantage aux développeurs. Ils contiennent :");
     for (const char* item :
         {
-            "• Operating system version",
-            "• CPU architecture",
-            "• GPU model & driver version",
-            "• File paths (may include account username)",
-            "• Stack trace",
+            "• la version du système",
+            "• l'architecture du processeur",
+            "• le modèle de carte graphique et la version du pilote",
+            "• les chemins des fichiers (peuvent contenir votre nom d'utilisateur)",
+            "• la trace d'exécution",
         })
     {
         append(intro, "br");
@@ -37,7 +36,7 @@ CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
     }
     append(intro, "br");
     append(intro, "br");
-    append_text(intro, "This can be changed in the Settings menu at any time.");
+    append_text(intro, "Ce choix se change à tout moment dans le menu Options.");
 
     auto* grid = append(mDialog, "preset-grid");
 
@@ -48,13 +47,11 @@ CrashReportWindow::CrashReportWindow() : WindowSmall("modal") {
     };
 
     static constexpr OptionInfo kOptions[] = {
-        {"Enable",
-            "Send crash reports to Dusklight developers. Reports will include the information "
-            "described above.",
+        {"Activer",
+            "Envoyer les rapports de plantage aux développeurs de Dusklight. Ils contiendront les informations ci-dessus.",
             [] { borealis::sentry::set_consent(true); }},
-        {"Disable",
-            "Do not send crash reports. This may make it more difficult to resolve issues you "
-            "encounter.",
+        {"Désactiver",
+            "Ne pas envoyer de rapports de plantage. Les problèmes que vous rencontrez seront peut-être plus durs à résoudre.",
             [] { borealis::sentry::set_consent(false); }},
     };
 

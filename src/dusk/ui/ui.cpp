@@ -240,8 +240,8 @@ void handle_event(const SDL_Event& event) noexcept {
         if (SDL_GamepadConnected(gamepad)) {
             if (getSettings().game.enableControllerToasts) {
                 const char* name = SDL_GetGamepadName(gamepad);
-                Rml::String content = fmt::format("<span>{}</span>", name ? name : "[Unknown]");
-                Rml::String title = "Device Connected";
+                Rml::String content = fmt::format("<span>{}</span>", name ? name : "[Inconnu]");
+                Rml::String title = "Appareil connecté";
                 if (const char* icon =
                         connection_state_icon(SDL_GetGamepadConnectionState(gamepad)))
                 {
@@ -276,8 +276,8 @@ void handle_event(const SDL_Event& event) noexcept {
             const char* name = SDL_GetGamepadNameForID(event.gdevice.which);
             push_toast({
                 .type = "controller",
-                .title = "Device Disconnected",
-                .content = name ? name : "[Unknown]",
+                .title = "Appareil déconnecté",
+                .content = name ? name : "[Inconnu]",
                 .duration = std::chrono::seconds(4),
             });
         }
@@ -490,7 +490,7 @@ void update() noexcept {
         } catch (const std::exception& exception) {
             push_toast({
                 .type = "warning",
-                .title = "Could not inspect packages",
+                .title = "Impossible d'examiner les paquets",
                 .content = exception.what(),
                 .duration = std::chrono::seconds{5},
             });

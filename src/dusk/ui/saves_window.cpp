@@ -105,11 +105,11 @@ save_manager::ValueResult<Context> context_for_save(const std::string& saveName)
     if (data::is_data_path_restart_pending() ||
         (!state.activeDiscPath.empty() && state.configuredDiscPath != state.activeDiscPath))
     {
-        return {{.message = "Restart required before managing saves."}, {}};
+        return {{.message = "Redémarrage nécessaire avant de gérer les sauvegardes."}, {}};
     }
     auto identity = save_manager::identity_for_disc(state.configuredDiscInfo, saveName);
     if (!state.configuredDiscCanLaunch || !identity) {
-        return {{.message = "A disc must be configured before managing saves."}, {}};
+        return {{.message = "Il faut choisir un disque avant de gérer les sauvegardes."}, {}};
     }
     const auto preferredKind = getSettings().backend.cardFileType.getValue() == 0 ?
                                    save_manager::StorageKind::RawImage :
@@ -181,7 +181,7 @@ void export_artifact(save_manager::ExportArtifact artifact, std::string pattern)
         .parentWindow = aurora::window::get_sdl_window(),
         .sourceLocation = borealis::io::fs_path_to_string(artifact.path),
         .suggestedName = artifact.suggestedName,
-        .filters = {{"Save file", std::move(pattern)}},
+        .filters = {{"Sauvegarde", std::move(pattern)}},
     };
     borealis::file_select::export_file(
         std::move(options), [artifact = std::move(artifact)](borealis::file_select::Result result) {
@@ -189,8 +189,8 @@ void export_artifact(save_manager::ExportArtifact artifact, std::string pattern)
             if (result.status != borealis::file_select::Status::Selected &&
                 result.status != borealis::file_select::Status::Canceled)
             {
-                show_message("Export Failed",
-                    result.message.empty() ? "The save file could not be exported." :
+                show_message("Échec de l'export",
+                    result.message.empty() ? "La sauvegarde n'a pas pu être exportée." :
                                              result.message,
                     true);
             }
@@ -200,13 +200,13 @@ void export_artifact(save_manager::ExportArtifact artifact, std::string pattern)
 void begin_export(const std::string& saveName, bool includeModData) {
     auto context = context_for_save(saveName);
     if (!context) {
-        show_message("Export Failed", context.result.message, true);
+        show_message("Échec de l'export", context.result.message, true);
         return;
     }
     auto artifact =
         save_manager::build_export(context.value.storage, context.value.identity, includeModData);
     if (!artifact) {
-        show_message("Export Failed", artifact.result.message, true);
+        show_message("Échec de l'export", artifact.result.message, true);
         return;
     }
     export_artifact(std::move(artifact.value), includeModData ? "dusksave" : "gci");
@@ -215,12 +215,12 @@ void begin_export(const std::string& saveName, bool includeModData) {
 void begin_raw_export(const std::string& saveName) {
     auto context = context_for_save(saveName);
     if (!context) {
-        show_message("Export Failed", context.result.message, true);
+        show_message("Échec de l'export", context.result.message, true);
         return;
     }
     auto artifact = save_manager::raw_card_export(context.value.storage);
     if (!artifact) {
-        show_message("Export Failed", artifact.result.message, true);
+        show_message("Échec de l'export", artifact.result.message, true);
         return;
     }
     export_artifact(std::move(artifact.value), "raw");
@@ -261,30 +261,30 @@ void perform_import(
     ++s_refreshGeneration;
     std::string message;
     if (result) {
-        message = replacingRawImage  ? "The memory card image was imported." :
-                  importedCount == 1 ? fmt::format("The {} save was imported.", importedLabel) :
-                                       fmt::format("{} saves were imported.", importedCount);
+        message = replacingRawImage  ? "L'image de carte mémoire a été importée." :
+                  importedCount == 1 ? fmt::format("La sauvegarde {} a été importée.", importedLabel) :
+                                       fmt::format("{} sauvegardes ont été importées.", importedCount);
     } else if (importedCount != 0) {
-        message = fmt::format("{} save{} imported before the operation stopped: {}", importedCount,
-            importedCount == 1 ? " was" : "s were", result.message);
+        message = fmt::format("{} sauvegarde{} avant l'arrêt de l'opération : {}", importedCount,
+            importedCount == 1 ? " importée" : "s importées", result.message);
     } else {
         message = result.message;
     }
-    show_message("Save Files", std::move(message), !result, &finish_import_flow);
+    show_message("Sauvegardes", std::move(message), !result, &finish_import_flow);
 }
 
 void confirm_import(Artifact artifact) {
     const bool raw = artifact.kind == save_manager::ArtifactKind::Raw;
     const bool hasBundledModData = artifact.kind == save_manager::ArtifactKind::DuskSave;
     if (!raw && !utils::is_valid_save_name(artifact.header.saveName)) {
-        show_message("Import Failed", "The save contains an unsupported filename.", true,
+        show_message("Échec de l'import", "Le nom de fichier de la sauvegarde n'est pas pris en charge.", true,
             &finish_import_flow);
         return;
     }
     auto context =
         context_for_save(raw ? gamemode::kDefaultGameModeSaveName : artifact.header.saveName);
     if (!context) {
-        show_message("Import Failed", context.result.message, true, &finish_import_flow);
+        show_message("Échec de l'import", context.result.message, true, &finish_import_flow);
         return;
     }
     const auto compatibility =
@@ -293,7 +293,7 @@ void confirm_import(Artifact artifact) {
     const bool changingVersion = (compatibility == save_manager::DiscCompatibility::RegionChange ||
                                  compatibility == save_manager::DiscCompatibility::PlatformChange);
     if (compatibility == save_manager::DiscCompatibility::Incompatible) {
-        show_message("Import Failed", "This save does not match the configured disc.", true,
+        show_message("Échec de l'import", "Cette sauvegarde ne correspond pas au disque choisi.", true,
             &finish_import_flow);
         return;
     }
@@ -303,12 +303,12 @@ void confirm_import(Artifact artifact) {
         auto extracted = save_manager::extract_raw_saves(
             artifact, context.value.identity.game, context.value.identity.maker);
         if (!extracted) {
-            show_message("Import Failed", extracted.result.message, true, &finish_import_flow);
+            show_message("Échec de l'import", extracted.result.message, true, &finish_import_flow);
             return;
         }
         if (extracted.value.empty()) {
-            show_message("Import Failed",
-                "The card image does not contain saves for the configured disc.", true,
+            show_message("Échec de l'import",
+                "L'image de carte ne contient aucune sauvegarde pour le disque choisi.", true,
                 &finish_import_flow);
             return;
         }
@@ -328,7 +328,7 @@ void confirm_import(Artifact artifact) {
         const auto& target = items->front().context;
         auto info = save_manager::inspect_save(target.storage, target.identity);
         if (!info) {
-            show_message("Import Failed", info.result.message, true, &finish_import_flow);
+            show_message("Échec de l'import", info.result.message, true, &finish_import_flow);
             return;
         }
         replacingSave = info.value.present;
@@ -340,12 +340,12 @@ void confirm_import(Artifact artifact) {
     };
     auto keepModData = std::make_shared<bool>(false);
     auto modal = std::make_unique<Modal>(Modal::Props{
-        .title = "Import Save",
+        .title = "Importer une sauvegarde",
         .actions =
             {
-                {.label = "Cancel", .onPressed = cancel},
+                {.label = "Annuler", .onPressed = cancel},
                 {
-                    .label = changingVersion ? "Import Anyway" : "Import",
+                    .label = changingVersion ? "Importer quand même" : "Importer",
                     .onPressed =
                         [items, keepModData, hasBundledModData](Modal& modal) {
                             const auto action = hasBundledModData ? ModDataAction::Replace :
@@ -363,10 +363,9 @@ void confirm_import(Artifact artifact) {
     });
     if (replacingRawImage) {
         modal->set_body_text(
-            "Replace the entire memory card image? All saves on the current card will be "
-            "replaced. Existing saves for the configured disc will be backed up first.");
+            "Remplacer toute l'image de carte mémoire ? Toutes les sauvegardes de la carte actuelle seront remplacées. Les sauvegardes existantes du disque choisi seront d'abord mises de côté.");
     } else if (multiple) {
-        modal->set_body_text("Choose the saves to import. Existing saves will be backed up first.");
+        modal->set_body_text("Choisissez les sauvegardes à importer. Les sauvegardes existantes seront d'abord mises de côté.");
         for (size_t i = 0; i < items->size(); ++i) {
             modal->content_pane().add_child<BoolButton>(BoolButton::Props{
                 .key = mode_label((*items)[i].context.identity.saveName),
@@ -376,14 +375,12 @@ void confirm_import(Artifact artifact) {
         }
     } else {
         const auto* regionMessage = changingVersion ?
-                                        " This save is from a different region or "
-                                        "platform than the configured disc and may "
-                                        "not work correctly." :
+                                        " Cette sauvegarde vient d'une autre région ou d'une autre console que le disque choisi et risque de mal fonctionner." :
                                         "";
         modal->set_body(
-            fmt::format("{} the <b>{}</b> save?{}{}", replacingSave ? "Replace" : "Import",
+            fmt::format("{} la sauvegarde <b>{}</b> ?{}{}", replacingSave ? "Remplacer" : "Importer",
                 escape(mode_label(items->front().context.identity.saveName)), regionMessage,
-                replacingSave ? " A backup will be made first." : ""));
+                replacingSave ? " Une copie de secours sera faite avant." : ""));
     }
     if (!replacingRawImage) {
         Rml::Element* unregistered = nullptr;
@@ -392,7 +389,7 @@ void confirm_import(Artifact artifact) {
                 if (unregistered == nullptr) {
                     unregistered = append(modal->content_pane().root(), "text-list");
                     append_text_element(
-                        unregistered, "small", "No registered game mode uses these saves.");
+                        unregistered, "small", "Aucun mode de jeu enregistré n'utilise ces sauvegardes.");
                 }
                 append_text_element(unregistered, "item", item.context.identity.saveName);
             }
@@ -400,7 +397,7 @@ void confirm_import(Artifact artifact) {
     }
     if (!items->front().artifact.declaredMods.empty()) {
         auto* modData = append(modal->content_pane().root(), "text-list");
-        append_text_element(modData, "heading", "Included mod data:");
+        append_text_element(modData, "heading", "Données de mods incluses :");
         for (const auto& mod : items->front().artifact.declaredMods) {
             append_text_element(modData, "item", fmt::format("{} {}", mod.id, mod.version));
         }
@@ -408,7 +405,7 @@ void confirm_import(Artifact artifact) {
     if (!hasBundledModData) {
         auto& pane = modal->content_pane();
         pane.add_child<BoolButton>(BoolButton::Props{
-            .key = "Keep existing mod data",
+            .key = "Garder les données de mods actuelles",
             .getValue = [keepModData] { return *keepModData; },
             .setValue = [keepModData](bool value) { *keepModData = value; },
         });
@@ -425,8 +422,8 @@ void import_dialog_callback(borealis::file_select::Result result) {
         return;
     }
     if (result.status != borealis::file_select::Status::Selected || result.locations.empty()) {
-        show_message("Import Failed",
-            result.message.empty() ? "The save file picker could not be opened." : result.message,
+        show_message("Échec de l'import",
+            result.message.empty() ? "Le sélecteur de sauvegarde n'a pas pu s'ouvrir." : result.message,
             true);
         return;
     }
@@ -442,7 +439,7 @@ void process_next_import() {
     s_pendingImports.pop_front();
     auto artifact = save_manager::read_artifact(location);
     if (!artifact) {
-        show_message("Import Failed", artifact.result.message, true, &finish_import_flow);
+        show_message("Échec de l'import", artifact.result.message, true, &finish_import_flow);
         return;
     }
     confirm_import(std::move(artifact.value));
@@ -452,7 +449,7 @@ void begin_import() {
     borealis::file_select::open_file(
         {
             .parentWindow = aurora::window::get_sdl_window(),
-            .filters = {{"Save files", "gci;raw;dusksave"}},
+            .filters = {{"Fichiers de sauvegarde", "gci;raw;dusksave"}},
         },
         &import_dialog_callback);
 }
@@ -460,11 +457,11 @@ void begin_import() {
 class SaveListHeader final : public Component {
 public:
     SaveListHeader(Rml::Element* parent, bool available) : Component{append(parent, "header")} {
-        append_text_element(mRoot, "section-heading", "Save Files");
+        append_text_element(mRoot, "section-heading", "Sauvegardes");
         add_child<IconButton>(
             IconButton::Props{
                 .icon = "sim_card_download",
-                .label = "Import Save",
+                .label = "Importer une sauvegarde",
                 .isDisabled = [available] { return !available || borealis::file_select::busy(); },
             })
             .on_pressed(&begin_import);
@@ -474,23 +471,23 @@ public:
 void begin_delete(const std::string& saveName) {
     auto context = context_for_save(saveName);
     if (!context) {
-        show_message("Delete Failed", context.result.message, true);
+        show_message("Échec de la suppression", context.result.message, true);
         return;
     }
     if (auto* host = top_document()) {
         host->push(std::make_unique<Modal>(Modal::Props{
-            .title = "Delete Save",
+            .title = "Supprimer la sauvegarde",
             .bodyRml =
-                fmt::format("Delete the <b>{}</b> save and mod data? A backup will be made first.",
+                fmt::format("Supprimer la sauvegarde <b>{}</b> et ses données de mods ? Une copie de secours sera faite avant.",
                     escape(mode_label(saveName))),
             .actions =
                 {
                     {
-                        .label = "Cancel",
+                        .label = "Annuler",
                         .onPressed = &dismiss_modal,
                     },
                     {
-                        .label = "Delete",
+                        .label = "Supprimer",
                         .onPressed =
                             [context = context.value](Modal& modal) {
                                 modal.pop();
@@ -500,7 +497,7 @@ void begin_delete(const std::string& saveName) {
                                 {
                                     ++s_refreshGeneration;
                                 } else {
-                                    show_message("Delete Save", result.message, true);
+                                    show_message("Supprimer la sauvegarde", result.message, true);
                                 }
                             },
                     },
@@ -549,7 +546,7 @@ private:
         listPane.root()->SetClass("list", true);
         auto& detailPane = add_child<Pane>(content, Pane::Type::Uncontrolled);
         detailPane.root()->SetClass("detail", true);
-        listPane.add_section("Backups");
+        listPane.add_section("Copies de secours");
 
         auto context = context_for_save(mSaveName);
         if (!context) {
@@ -563,7 +560,7 @@ private:
         }
 
         if (backups.value.empty()) {
-            detailPane.add_section("No backups yet");
+            detailPane.add_section("Pas encore de copie de secours");
             return;
         }
         if (std::ranges::none_of(backups.value,
@@ -596,19 +593,19 @@ private:
         Pane& pane, Context context, save_manager::BackupInfo backup, const std::string& label) {
         append_save_header(pane.root(), mode_label(context.identity.saveName), label);
         append_text_element(pane.root(), "file-path", backup.name);
-        pane.add_button("Restore This Backup...").on_pressed([this, context, path = backup.path] {
+        pane.add_button("Restaurer cette copie...").on_pressed([this, context, path = backup.path] {
             if (auto* host = top_document()) {
                 host->push(std::make_unique<Modal>(Modal::Props{
-                    .title = "Restore Backup",
-                    .bodyText = "Replace the current save and mod data with this backup?",
+                    .title = "Restaurer une copie",
+                    .bodyText = "Remplacer la sauvegarde et les données de mods actuelles par cette copie ?",
                     .actions =
                         {
                             {
-                                .label = "Cancel",
+                                .label = "Annuler",
                                 .onPressed = &dismiss_modal,
                             },
                             {
-                                .label = "Restore",
+                                .label = "Restaurer",
                                 .onPressed =
                                     [this, context, path](Modal& modal) {
                                         modal.pop();
@@ -618,8 +615,8 @@ private:
                                             ++s_refreshGeneration;
                                             rebuild_content();
                                         }
-                                        show_message("Restore Backup",
-                                            result ? "The backup was restored." : result.message,
+                                        show_message("Restaurer une copie",
+                                            result ? "La copie de secours a été restaurée." : result.message,
                                             !result);
                                     },
                             },
@@ -629,22 +626,22 @@ private:
                 }));
             }
         });
-        auto& deleteButton = pane.add_button("Delete This Backup...");
+        auto& deleteButton = pane.add_button("Supprimer cette copie...");
         deleteButton.root()->SetClass("danger", true);
         deleteButton.on_pressed(
             [this, storage = context.storage, path = backup.path, name = backup.name] {
                 if (auto* host = top_document()) {
                     host->push(std::make_unique<Modal>(Modal::Props{
-                        .title = "Delete Backup",
-                        .bodyRml = fmt::format("Delete <b>{}</b>?", escape(name)),
+                        .title = "Supprimer la copie",
+                        .bodyRml = fmt::format("Supprimer <b>{}</b> ?", escape(name)),
                         .actions =
                             {
                                 {
-                                    .label = "Cancel",
+                                    .label = "Annuler",
                                     .onPressed = &dismiss_modal,
                                 },
                                 {
-                                    .label = "Delete",
+                                    .label = "Supprimer",
                                     .onPressed =
                                         [this, storage, path](Modal& modal) {
                                             modal.pop();
@@ -655,7 +652,7 @@ private:
                                                 mSelectedPath.clear();
                                                 rebuild_content();
                                             } else {
-                                                show_message("Delete Backup", result.message, true);
+                                                show_message("Supprimer la copie", result.message, true);
                                             }
                                         },
                                 },
@@ -680,17 +677,17 @@ void open_backups(std::string saveName) {
 void create_backup(const std::string& saveName) {
     auto context = context_for_save(saveName);
     if (!context) {
-        show_message("Create Backup", context.result.message, true);
+        show_message("Faire une copie de secours", context.result.message, true);
         return;
     }
-    show_result("Create Backup", "Backup successfully created.",
+    show_result("Faire une copie de secours", "Copie de secours créée.",
         save_manager::create_backup(context.value.storage, context.value.identity));
 }
 
 void open_save_folder(const std::string& saveName) {
     auto context = context_for_save(saveName);
     if (!context) {
-        show_message("Open Save Folder", context.result.message, true);
+        show_message("Ouvrir le dossier des sauvegardes", context.result.message, true);
         return;
     }
     const auto folder = context.value.storage.kind == save_manager::StorageKind::GciDirectory ?
@@ -698,29 +695,28 @@ void open_save_folder(const std::string& saveName) {
                             context.value.storage.path.parent_path();
     if (!data::manager().open_folder(folder)) {
         show_message(
-            "Open Save Folder", "The save folder could not be opened in the file browser.", true);
+            "Ouvrir le dossier des sauvegardes", "Le dossier des sauvegardes n'a pas pu s'ouvrir dans l'explorateur.", true);
     }
 }
 
 void confirm_delete_mod_data(Context context, std::string id) {
     if (auto* host = top_document()) {
         host->push(std::make_unique<Modal>(Modal::Props{
-            .title = "Delete Mod Data",
-            .bodyRml = fmt::format("Delete saved data for <b>{}</b>? If a game save exists, a "
-                                   "backup will be made first.",
+            .title = "Supprimer les données de mods",
+            .bodyRml = fmt::format("Supprimer les données enregistrées de <b>{}</b> ? S'il existe une sauvegarde du jeu, une copie de secours sera faite avant.",
                 escape(id)),
             .actions =
                 {
                     {
-                        .label = "Cancel",
+                        .label = "Annuler",
                         .onPressed = &dismiss_modal,
                     },
                     {
-                        .label = "Delete",
+                        .label = "Supprimer",
                         .onPressed =
                             [context = std::move(context), id = std::move(id)](Modal& modal) {
                                 modal.pop();
-                                show_result("Delete Mod Data", "The mod data was deleted.",
+                                show_result("Supprimer les données de mods", "Les données du mod ont été supprimées.",
                                     save_manager::delete_mod_data(
                                         context.storage, context.identity, id));
                             },
@@ -740,10 +736,10 @@ public:
         append_text_element(info, "heading", mod.id);
         append_text_element(info, "small",
             fmt::format("{} · {}", format_bytes(mod.size),
-                installed_mod(mod.id) ? "Installed" : "Not installed"));
+                installed_mod(mod.id) ? "Installé" : "Non installé"));
         mDelete = &add_child<IconButton>(IconButton::Props{
             .icon = "delete",
-            .label = fmt::format("Delete {} data", mod.id),
+            .label = fmt::format("Supprimer les données de {}", mod.id),
             .isDisabled = [] { return borealis::file_select::busy(); },
         });
         mDelete->root()->SetClass("danger", true);
@@ -760,22 +756,22 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
     const std::string modeLabel = mode_label(saveName);
     auto context = context_for_save(saveName);
     if (!context) {
-        append_save_header(pane.root(), modeLabel, "Unavailable");
+        append_save_header(pane.root(), modeLabel, "Indisponible");
         append_text_element(pane.root(), "small", context.result.message);
         return;
     }
 
     const auto& storage = context.value.storage;
     const std::string storageLabel =
-        storage.kind == save_manager::StorageKind::GciDirectory ? "GCI folder" : "Raw memory card";
-    append_save_header(pane.root(), modeLabel, fmt::format("{} · Card A", storageLabel));
+        storage.kind == save_manager::StorageKind::GciDirectory ? "Dossier GCI" : "Carte mémoire brute";
+    append_save_header(pane.root(), modeLabel, fmt::format("{} · Carte A", storageLabel));
     const bool registered = is_registered_save(saveName);
     if (!registered) {
         auto* association = append(pane.root(), "p");
         auto* icon =
             append_text_element(association, "icon", material_icon("indeterminate_question_box"));
         icon->SetAttribute("aria-hidden", "true");
-        append_text(association, " No registered game mode uses this save.");
+        append_text(association, " Aucun mode de jeu enregistré n'utilise cette sauvegarde.");
     }
 
     auto info = save_manager::inspect_save(storage, context.value.identity);
@@ -785,33 +781,33 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
         auto* overview = append(pane.root(), "save-overview");
         overview->SetClass(info.value.present ? "present" : "empty", true);
         append_text_element(
-            overview, "heading", info.value.present ? "Save present" : "No save file");
+            overview, "heading", info.value.present ? "Sauvegarde présente" : "Pas de sauvegarde");
         const auto detail = info.value.present ?
-                                fmt::format("{} · Modified {}", format_bytes(info.value.size),
+                                fmt::format("{} · Modifiée le {}", format_bytes(info.value.size),
                                     save_manager::format_gc_time(info.value.modifiedTime)) :
-                            registered ? "Import a save or start this mode to create one." :
-                                         "Restore a backup or import this save to use it again.";
+                            registered ? "Importez une sauvegarde ou lancez ce mode pour en créer une." :
+                                         "Restaurez une copie de secours ou importez cette sauvegarde pour la réutiliser.";
         append_text_element(overview, "small", detail);
     }
 
     const bool savePresent = info && info.value.present;
-    pane.add_section("Transfer");
+    pane.add_section("Transfert");
     append_text_element(pane.root(), "small",
-        "Export a portable Dusklight archive with mod data, or a standard GCI for other tools.");
+        "Exporte une archive Dusklight portable avec les données de mods, ou un GCI standard pour les autres outils.");
     auto& exportButton = pane.add_button(ControlledButton::Props{
-        .text = "Export Save...",
+        .text = "Exporter la sauvegarde...",
         .isDisabled = [savePresent] { return !savePresent || borealis::file_select::busy(); },
     });
     exportButton.on_pressed([anchor = exportButton.root(), saveName] {
         push_document(std::make_unique<ContextMenu>(
             anchor, std::vector<ContextMenu::Item>{
                         {
-                            .text = "Save + mod data (.dusksave)",
+                            .text = "Sauvegarde + données de mods (.dusksave)",
                             .icon = "folder_open",
                             .onPressed = [saveName] { begin_export(saveName, true); },
                         },
                         {
-                            .text = "Save only (.gci)",
+                            .text = "Sauvegarde seule (.gci)",
                             .icon = "description",
                             .onPressed = [saveName] { begin_export(saveName, false); },
                         },
@@ -819,25 +815,25 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
     });
 
     if (info && !info.value.mods.empty()) {
-        pane.add_section(fmt::format("Mod Data ({})", info.value.mods.size()));
+        pane.add_section(fmt::format("Données de mods ({})", info.value.mods.size()));
         for (const auto& mod : info.value.mods) {
             pane.add_child<ModDataRow>(context.value, mod);
         }
     }
 
-    pane.add_section("Storage and Recovery");
+    pane.add_section("Stockage et récupération");
     append_text_element(pane.root(), "small",
         fmt::format(
-            "The {} most recent backups are preserved.", save_manager::kDefaultBackupRetention));
+            "Les {} copies de secours les plus récentes sont conservées.", save_manager::kDefaultBackupRetention));
     auto& backupButton = pane.add_button(ControlledButton::Props{
-        .text = "Create Backup",
+        .text = "Faire une copie de secours",
         .isDisabled = [savePresent] { return !savePresent || borealis::file_select::busy(); },
     });
     backupButton.on_pressed([saveName] { create_backup(saveName); });
-    pane.add_button("View Backups").on_pressed([saveName] { open_backups(saveName); });
+    pane.add_button("Voir les copies de secours").on_pressed([saveName] { open_backups(saveName); });
     if (storage.kind == save_manager::StorageKind::RawImage) {
         pane.add_button(ControlledButton::Props{
-                            .text = "Export Full Card Image (.raw)",
+                            .text = "Exporter l'image de carte complète (.raw)",
                             .isDisabled =
                                 [path = storage.path] {
                                     std::error_code ec;
@@ -848,14 +844,14 @@ void build_save_detail(Pane& pane, const std::string& saveName) {
             .on_pressed([saveName] { begin_raw_export(saveName); });
     }
     if (data::manager().capabilities().canOpenFolder) {
-        pane.add_button("Open Save Folder").on_pressed([saveName] { open_save_folder(saveName); });
+        pane.add_button("Ouvrir le dossier des sauvegardes").on_pressed([saveName] { open_save_folder(saveName); });
     }
     append_text_element(pane.root(), "file-path", data::abbreviated_path_string(storage.path));
 
     if (savePresent) {
-        pane.add_section("Danger Zone");
+        pane.add_section("Zone dangereuse");
         auto& deleteButton = pane.add_button(ControlledButton::Props{
-            .text = "Delete Save...",
+            .text = "Supprimer la sauvegarde...",
             .isDisabled = [] { return borealis::file_select::busy(); },
         });
         deleteButton.root()->SetClass("danger", true);
@@ -939,7 +935,7 @@ void SavesWindow::update() {
 
 void add_save_files_control(Pane& leftPane, Pane& rightPane) {
     auto& button = leftPane.add_button(ControlledButton::Props{
-        .text = "Open Save Manager",
+        .text = "Ouvrir le gestionnaire de sauvegardes",
         .isDisabled =
             [] {
                 const auto& state = prelaunch_state();
@@ -954,7 +950,7 @@ void add_save_files_control(Pane& leftPane, Pane& rightPane) {
         }
     }),
         rightPane, [](Pane& pane) {
-            pane.add_text("Import, export, back up, and remove saves for the configured disc.");
+            pane.add_text("Importer, exporter, mettre de côté et supprimer les sauvegardes du disque choisi.");
         });
 }
 
@@ -962,8 +958,8 @@ void import_save_location(std::string location) {
     if (!is_prelaunch_open()) {
         push_toast({
             .type = "warning",
-            .title = "Save Import",
-            .content = "Reset to the main menu before importing saves.",
+            .title = "Import de sauvegarde",
+            .content = "Revenez au menu principal avant d'importer des sauvegardes.",
             .duration = std::chrono::seconds{4},
         });
         return;

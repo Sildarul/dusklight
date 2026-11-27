@@ -127,15 +127,15 @@ Rml::Element* create_controller_warning(Rml::Element* parent) {
     elem->SetClass("controller-warning", true);
 
     auto* heading = append(elem, "heading");
-    append_text(append(heading, "toast-title"), "No Device Assigned");
+    append_text(append(heading, "toast-title"), "Aucun appareil assigné");
     auto* icon = append(heading, "icon");
     icon->SetClass("warning", true);
 
     auto* message = append(elem, "message");
     auto* content = append(message, "toast-message-text");
-    append_text(content, "Configure ");
+    append_text(content, "Configurez ");
     append_text(append(content, "b"), "Port 1");
-    append_text(content, " in Settings.");
+    append_text(content, " dans les Options.");
 
     return elem;
 }
@@ -188,16 +188,16 @@ Rml::Element* create_menu_notification(Rml::Element* parent) {
     auto* row = append(message, "row");
     auto* prefix = append(row, "notification-prefix");
 #if defined(TARGET_ANDROID) || (defined(__APPLE__) && TARGET_OS_IOS && !TARGET_OS_MACCATALYST)
-    append_text(prefix, "3-finger tap or");
+    append_text(prefix, "Toucher à 3 doigts ou");
 #else
-    append_text(prefix, "Press ");
+    append_text(prefix, "Appuyez sur ");
     append_text(append(prefix, "b"), "F1");
-    append_text(prefix, " or");
+    append_text(prefix, " ou");
 #endif
     auto* icon = append(row, "icon");
     icon->SetClass("controller", true);
     append_text(append(append(row, "notification-button"), "b"), padButton);
-    append_text(append(row, "notification-action"), "to open menu");
+    append_text(append(row, "notification-action"), "pour ouvrir le menu");
 
     return elem;
 }
@@ -303,7 +303,7 @@ void Overlay::update() {
                 static_cast<double>(now - mFpsLastUpdate) >= 0.5 * static_cast<double>(perfFreq);
             if (refreshLabel) {
                 mFpsLastUpdate = now;
-                set_text_content(mFpsCounter, fmt::format("{:.0f} FPS", fps));
+                set_text_content(mFpsCounter, fmt::format("{:.0f} images/s", fps));
             }
         } else {
             mFpsCounter->RemoveAttribute("open");
@@ -317,10 +317,10 @@ void Overlay::update() {
     if (dusk::speedrun::isActive() && getSettings().game.liveSplitEnabled) {
         dusk::speedrun::updateLiveSplit();
         if (dusk::speedrun::consumeConnectedEvent()) {
-            push_toast({.title = "LiveSplit connected", .duration = std::chrono::seconds(3)});
+            push_toast({.title = "LiveSplit connecté", .duration = std::chrono::seconds(3)});
         }
         if (dusk::speedrun::consumeDisconnectedEvent()) {
-            push_toast({.title = "LiveSplit disconnected", .duration = std::chrono::seconds(3)});
+            push_toast({.title = "LiveSplit déconnecté", .duration = std::chrono::seconds(3)});
         }
     }
 #endif
@@ -385,7 +385,7 @@ void Overlay::update() {
             }
 
             mModsDisplay->SetAttribute("open", "");
-            set_text_content(mModsDisplay, fmt::format("Enabled Mods:\n{}", enabled_mods_list));
+            set_text_content(mModsDisplay, fmt::format("Mods activés :\n{}", enabled_mods_list));
         } else {
             mModsDisplay->RemoveAttribute("open");
         }
@@ -505,7 +505,7 @@ void Overlay::update_pipeline_progress() {
         mLastQueuedPipelines = queuedPipelines;
         const auto noun = queuedPipelines == 1 ? "shader" : "shaders";
         set_text_content(
-            mPipelineProgressLabel, fmt::format("Compiling {} {}", queuedPipelines, noun));
+            mPipelineProgressLabel, fmt::format("Compilation {} {}", queuedPipelines, noun));
     }
     mPipelineProgressBar->SetAttribute("value", progress);
 
